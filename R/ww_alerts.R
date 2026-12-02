@@ -25,8 +25,12 @@ ww_read_thresholds <- function(config) {
 }
 
 # Dashboard data -> data.frame shaped like WastewaterSCAN's scan.csv (what ww_long() expects).
-ww_alert_scan <- function(data, config) {
+ww_alert_scan <- function(data, config, years = config$ww_alerts$history_years) {
   x <- data[data$City %in% ww_alert_cities(config), , drop = FALSE]
+  # Alerts only use the most recent `years` years (NULL = everything).
+  if (!is.null(years) && is.finite(years) && nrow(x)) {
+    x <- x[x$Collection_Date >= max(x$Collection_Date, na.rm = TRUE) - round(365.25 * years), , drop = FALSE]
+  }
   scan <- data.frame(City = x$City, Site_Name = x$Site_Name, State_Abbr = config$ww_alerts$state,
     Collection_Date = x$Collection_Date, stringsAsFactors = FALSE)
   for (pathogen in names(config$pathogens)) {
@@ -66,7 +70,7 @@ compute_ww_alerts <- function(data, config, scan = ww_alert_scan(data, config),
 }
 
 # Real-time LOD of every sample (same pooled LOD that the alerts use). Cheap: a fraction of a second.
-compute_ww_lod <- function(data, config, scan = ww_alert_scan(data, config)) {
+compute_ww_lod <- function(data, config, scan = ww_alert_scan(data, config, years = NULL)) {
   targets <- ww_alert_active_targets(scan)
   if (!nrow(scan) || !length(targets)) return(NULL)
   lodded <- as.data.frame(ww_env$ww_lod(ww_env$ww_long(scan, targets), by = "plant"))
@@ -108,16 +112,48 @@ load_or_compute_ww_alerts <- function(data, config) {
   alerts
 }
 
+# Pathogen groups used to give a threshold to pathogens with too few waves of their own (similar epidemiology).
+ww_pathogen_groups <- function() list(
+  influenza = c("Influenza_A", "Influenza_B", "InfA_H1", "InfA_H3", "InfA_H5"),
+  respiratory = c("RSV", "HMPV_4", "SC2_N"),
+  enteric = c("Noro_G2", "Rotavirus", "HAdV_F", "HAV", "EV.D68"),
+  sporadic = c("MeV", "MPXV_G2R", "NDM", "C_auris", "Parvo_B19"))
+
 # Calibration: run once (tools/calibrate_ww.R), never during an update.
-ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(config), years = 2,
-    min_waves_plant = 2L) {
-  scan <- ww_alert_scan(data, config)
-  # Only the most recent `years` years choose the thresholds, so old waves weigh less.
+# Rules: (1) recency weights (half-life `half_life` years); (2) a plant with fewer than `min_waves_plant` effective waves
+# inherits its pathogen's threshold, and a pathogen with fewer than `min_waves_target` inherits its group's; (3) if the
+# threshold changes by more than `stability_range` points across the recency half-lives (`half_life` and
+# `stability_half_lives`), the median of those calibrations is used.
+ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(config), years = NULL,
+    min_waves_plant = 4L, min_waves_target = 4L, half_life = 2, stability_half_lives = c(1, 3),
+    stability_range = 10, grid = seq(20, 80, by = 5), groups = ww_pathogen_groups()) {
+  scan <- ww_alert_scan(data, config, years = NULL)   # calibration uses the whole history (recency-weighted)
+  # `years` optionally drops everything older than that many years (hard window).
   if (!is.null(years) && is.finite(years)) {
     last_date <- max(as.Date(scan$Collection_Date), na.rm = TRUE)
     scan <- scan[as.Date(scan$Collection_Date) >= last_date - round(365.25 * years), , drop = FALSE]
   }
   targets <- ww_alert_active_targets(scan)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  ww_env$ww_calibrate(scan, targets, min_waves_plant = min_waves_plant, path = path)
+  run <- function(h) ww_env$ww_calibrate(scan, targets, grid = grid, min_waves_plant = min_waves_plant,
+    min_waves_target = min_waves_target, groups = groups, half_life = h,
+    default_threshold = config$ww_alerts$default_threshold)
+  main <- run(half_life)
+  thr <- main$thresholds
+  if (length(stability_half_lives)) {
+    key <- function(x) paste(x$site_id, x$target)
+    others <- lapply(stability_half_lives, function(h) run(h)$thresholds)
+    mat <- do.call(cbind, c(list(thr$threshold), lapply(others, function(o) o$threshold[match(key(thr), key(o))])))
+    range_by_row <- apply(mat, 1, function(v) if (all(is.na(v))) NA_real_ else diff(range(v, na.rm = TRUE)))
+    unstable <- which(!is.na(range_by_row) & range_by_row > stability_range)
+    labels <- paste(c(half_life, stability_half_lives), collapse = "/")
+    for (i in unstable) {
+      thr$source[i] <- sprintf("%s [median of recency %s years: %s]", thr$source[i], labels, paste(mat[i, ], collapse = "/"))
+      thr$threshold[i] <- stats::median(mat[i, ], na.rm = TRUE)
+    }
+  }
+  if (!is.null(path)) {
+    dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+    utils::write.csv(thr, path, row.names = FALSE)
+  }
+  list(thresholds = thr, grid = main$grid)
 }

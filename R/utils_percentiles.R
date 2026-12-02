@@ -11,8 +11,19 @@ winsorize_observations <- function(values, dates, config) {
   observed_dates <- as.numeric(dates[observed])
   reference_values <- numeric()
   reference_dates <- numeric()
+  # Only the most recent `winsor_years` are winsorized; older observations keep their raw value.
+  years <- config$preprocessing$winsor_years
+  cutoff <- if (is.null(years)) -Inf else max(observed_dates) - round(365.25 * years)
+  result[observed] <- values[observed]
   for (j in seq_along(observed)) {
     i <- observed[j]
+    # Observations before the cutoff only feed the reference window of the first winsorized ones.
+    if (observed_dates[j] < cutoff - config$preprocessing$window_days) next
+    if (observed_dates[j] < cutoff) {
+      reference_values <- c(reference_values, values[i])
+      reference_dates <- c(reference_dates, observed_dates[j])
+      next
+    }
     start <- observed_dates[j] - config$preprocessing$window_days + 1L
     # Maintain observations in the causal window. The current point is excluded
     # from its reference distribution, so repeated large values do not dilute

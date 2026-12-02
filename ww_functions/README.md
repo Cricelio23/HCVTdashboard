@@ -110,6 +110,11 @@ Los textos y colores se cambian con el argumento `status_labels` (por ejemplo, p
 
 > **Cambio local (2026-12-02):** `ww_plot()` recibe un argumento opcional `labels` (lista de textos) para traducir la figura, y la figura añade a la leyenda la entrada de las ventanas de alerta (franja roja). Sin `labels`, los textos son los originales en inglés. Las demás funciones no se modificaron.
 >
+> **Cambio local en `ww_calibrate()` (2026-12-02):** se agregaron tres argumentos opcionales, sin ellos la función se comporta como la original.
+> - `half_life` (años): pondera cada onda y cada día por antigüedad (`0.5^(edad/half_life)`); ondas, detecciones, alertas fuera de onda y años de datos se cuentan con esos pesos.
+> - `groups` (lista nombrada de patógenos) y `min_waves_target`: un patógeno hereda el umbral de su grupo, calculado con las ondas sumadas del grupo. Un nivel (planta, patógeno, grupo) usa su propio umbral solo si tiene al menos `min_waves_*` ondas efectivas y detecta al menos una; si no, hereda del nivel superior. Si el grupo tampoco sirve, usa la mediana de los patógenos calibrados que cumplieron el criterio de detección (ajustada a la malla; `default_threshold` solo si no hay ninguno).
+> - Los grupos, la vida media, la malla (20–80 %) y la regla de estabilidad (mediana entre vidas medias 1, 2 y 3 años cuando difieren más de 10 puntos) se definen en `R/ww_alerts.R` (`ww_calibrate_dashboard()`), no aquí.
+>
 > **Sincronizado con el original (2026-12-02):** `ww_alert.R` y `ww_core.R` se reemplazaron por las versiones de `ww-alert-shiny/R/`, que exponen el cambio en 14 días (`change_pct`, `change_lo`, `change_hi`, `change_below_lod`; `.ww_growth()` devuelve `d_mean` y `d_sd`). `ww_plot.R` conserva el cambio local de `labels` y muestra el cambio en el tooltip, también traducible.
 >
 > **Nota de integración:** copia local hecha el 2026-12-02 desde `Pranav/When Does Epidemic Growth Matter/ww-alert-shiny/`. `thresholds.csv` NO se copió (calibrado con otras plantas). A partir de esta fecha se usa solo esta copia.

@@ -26,6 +26,11 @@ app_init <- function() {
   Sys.setenv(TZ = base_config$data_refresh$timezone)
   data_list <- target_env$read_all_data(config = base_config)
   cfg <- target_env$get_config(params = data_list$params, config = base_config)
+  # The daily check counts as done only if the startup data are current (or no download is allowed);
+  # otherwise the first session retries after the cooldown instead of waiting until tomorrow.
+  today <- as.Date(Sys.time(), tz = cfg$data_refresh$timezone)
+  startup_current <- cfg$data_mode %in% c("cache", "snapshot") || identical(data_list$source, "live") ||
+    (!is.null(data_list$updated_at) && identical(as.Date(data_list$updated_at, tz = cfg$data_refresh$timezone), today))
   shared_state <- shiny::reactiveValues(
     model = data_list$model,
     error = data_list$error,
@@ -35,7 +40,7 @@ app_init <- function() {
     refresh_error = data_list$refresh_error,
     refreshing = FALSE,
     last_attempt = Sys.time(),
-    last_daily_check = as.Date(Sys.time(), tz = cfg$data_refresh$timezone)
+    last_daily_check = if (startup_current) today else NULL
   )
   auth_user <- Sys.getenv("HCVT_AUTH_USER")
   auth_password <- Sys.getenv("HCVT_AUTH_PASSWORD")

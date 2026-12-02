@@ -128,6 +128,8 @@ app_server <- function(input, output, session, app) {
         } else {
           state$ww_alerts <- alerts
           state$ww_alerts_stamp <- stamp
+          # The data were refreshed while this was running: calculate again with the new data.
+          if (!identical(shiny::isolate(state$updated_at), stamp)) request_ww_alerts()
         }
       },
       onRejected = function(error) {

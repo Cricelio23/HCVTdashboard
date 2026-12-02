@@ -42,9 +42,13 @@ app_config <- function() {
     # Modesto is excluded: its CDPH data are in copies/L, not gc/g dry weight.
     # Remove it from exclude_cities once its data are current and in comparable units.
     ww_alerts = list(exclude_cities = "Modesto", state = "CA",
-      thresholds_file = "config/ww_thresholds.csv", default_threshold = 62),
-    preprocessing = list(version = 10L, winsor_prob = .99, window_days = 14L,
-      quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L),
+      thresholds_file = "config/ww_thresholds.csv", default_threshold = 62,
+      # Alerts use only the most recent years of data (NULL = all of it).
+      history_years = 3),
+    preprocessing = list(version = 11L, winsor_prob = .99, window_days = 14L,
+      quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L,
+      # Winsorization is only computed for the most recent years; older samples keep their raw value.
+      winsor_years = 3),
     wval = list(method_version = "CDC August 2026 / local implementation",
       assume_same_method = TRUE, latest_available_week = TRUE, zero_rule = "half_reference_positive_minimum",
       months = 24L, baseline_prob = .10, winsor_prob = .99, quantile_type = 7L,

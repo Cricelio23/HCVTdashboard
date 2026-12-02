@@ -48,3 +48,6 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Generated growth-alert cache (recalculated on demand)
+cache/ww-alerts.rds
