@@ -451,6 +451,22 @@ build_metric_table <- function(metrics, selected, locations, kinds, config, lang
   if (any(c("level", "wlevel") %in% kinds)) {
     table <- gt::tab_source_note(table, source_note = tr("detection_table_note", lang))
   }
+  if ("wval" %in% kinds) {
+    # WVAL uses the latest week with samples, which can differ by location.
+    week_lines <- character()
+    for (location in locations) {
+      weeks <- unique(stats::na.omit(metrics$wval_week_end[metrics$location == location &
+        metrics$pathogen %in% selected & !is.na(metrics$wval) ]))
+      if (length(weeks)) {
+        week_lines <- c(week_lines, paste0(location, ": ", paste(vapply(sort(weeks), function(w)
+          sprintf(tr("wval_week", lang), format(w - 6L), format(w)), character(1)), collapse = " ")))
+      }
+    }
+    if (length(week_lines)) {
+      table <- gt::tab_source_note(table, source_note = gt::html(paste0(
+        "<div style='max-height:120px;overflow-y:auto;'>", paste(week_lines, collapse = "<br>"), "</div>")))
+    }
+  }
   if (isTRUE(show_latest_sample)) {
     sample_rows <- metrics[metrics$pathogen %in% selected & metrics$location %in% locations,
       c("location", "pathogen", "last_sample_date"), drop = FALSE]

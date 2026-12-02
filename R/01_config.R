@@ -51,7 +51,7 @@ app_config <- function() {
     preprocessing = list(version = 10L, winsor_prob = .99, window_days = 14L,
       quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L),
     wval = list(method_version = "CDC August 2026 / local implementation",
-      assume_same_method = TRUE, latest_available_week = FALSE, zero_rule = "half_reference_positive_minimum",
+      assume_same_method = TRUE, latest_available_week = TRUE, zero_rule = "half_reference_positive_minimum",
       months = 24L, baseline_prob = .10, winsor_prob = .99, quantile_type = 7L,
       min_days = 56L, min_weeks = 8L,
       established_days = c(covid = 182L, influenza = 365L, rsv = 365L),
