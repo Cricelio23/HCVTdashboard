@@ -3557,7 +3557,7 @@
       "checksum": "05bdb783ee6514c8c072e47680af8ff7"
     },
     ".RData": {
-      "checksum": "a83da5ec6940f02d757f2a7658ccaf1d"
+      "checksum": "b89e9dafa4dbf8340bf205a6698fca38"
     },
     "Agents.md": {
       "checksum": "2e8ca55d41afb961d4029840ed7dece3"
@@ -3569,7 +3569,7 @@
       "checksum": "0454a93e3537fd3bec1272f30c1206e6"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "b12afae4a0091eb0a9c7a18791519f41"
+      "checksum": "c1d4e95d05f2589348861628a7c3b3f7"
     },
     "R/00_packages.R": {
       "checksum": "3d59b02a924123bdd04916003aed3800"
@@ -3620,7 +3620,7 @@
       "checksum": "88933b7a6845e449f7b8520ffd208b24"
     },
     "R/ww_alerts.R": {
-      "checksum": "2d6178c005af032ba57b18ef8bdb622f"
+      "checksum": "bf90bd50653271e5b98d2296016cf1d8"
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"
@@ -3632,7 +3632,7 @@
       "checksum": "61a69b4729d9a3839e4ff7dbbcb3cf48"
     },
     "tools/calibrate_ww.R": {
-      "checksum": "2da71f81b73d7baacab8d37d2fab1a12"
+      "checksum": "90622764b52a302a2fc94af821f93e3a"
     },
     "ww_functions/R/ww_alert.R": {
       "checksum": "570372cf03be1a019991141a1c046251"

@@ -109,9 +109,15 @@ load_or_compute_ww_alerts <- function(data, config) {
 }
 
 # Calibration: run once (tools/calibrate_ww.R), never during an update.
-ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(config)) {
+ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(config), years = 2,
+    min_waves_plant = 2L) {
   scan <- ww_alert_scan(data, config)
+  # Only the most recent `years` years choose the thresholds, so old waves weigh less.
+  if (!is.null(years) && is.finite(years)) {
+    last_date <- max(as.Date(scan$Collection_Date), na.rm = TRUE)
+    scan <- scan[as.Date(scan$Collection_Date) >= last_date - round(365.25 * years), , drop = FALSE]
+  }
   targets <- ww_alert_active_targets(scan)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  ww_env$ww_calibrate(scan, targets, path = path)
+  ww_env$ww_calibrate(scan, targets, min_waves_plant = min_waves_plant, path = path)
 }
