@@ -41,6 +41,10 @@ app_server <- function(input, output, session, app) {
   shiny::observe({
     shiny::updateActionButton(session, "refresh_data", label = tr("refresh_data", lang()))
   })
+  # The button stays disabled while any session is downloading (the state is shared by all sessions).
+  shiny::observe({
+    shiny::updateActionButton(session, "refresh_data", disabled = isTRUE(state$refreshing))
+  })
 
   worker_sources <- normalizePath(file.path("R", c("01_config.R", "i18n.R",
     "app_utils.R", "utils_percentiles.R", "utils_wval.R", "02_read_data.R", "ww_alerts.R")),
