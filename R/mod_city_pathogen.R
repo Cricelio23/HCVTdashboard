@@ -131,7 +131,7 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
     ggplot2::scale_color_manual(values = stats::setNames(c("#172b3a", "#426b8a",
       "#087eae", "#9c2f2f"), unname(labels)), name = NULL) +
     ggplot2::scale_x_date(limits = c(start_date, end_date), expand = ggplot2::expansion(mult = c(.005, .01))) +
-    ggplot2::scale_y_continuous(limits = c(0, y_limit), labels = scales::label_number(),
+    ggplot2::scale_y_continuous(limits = c(0, y_limit), labels = scales::label_number(scale_cut = scales::cut_short_scale()),
       expand = ggplot2::expansion(mult = c(0, .05), add = c(0, 0))) +
     ggplot2::labs(x = tr("sample_date", lang),
       y = paste0(tr("wastewater_concentration", lang), " (", units, ")")) +
@@ -384,7 +384,8 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
           tr("alert_no_series", lang())))
       days <- suppressWarnings(as.integer(input$window))
       end_date <- value$analysis_end
-      start_date <- if (is.na(days) || days <= 0L) min(entry$daily$date, na.rm = TRUE) else end_date - days + 1L
+      first_date <- min(entry$daily$date, na.rm = TRUE)
+      start_date <- if (is.na(days) || days <= 0L) first_date else max(end_date - days + 1L, first_date)
       title <- paste(input$city, unname(pathogen_labels(config, lang())[input$pathogen]), sep = " - ")
       widget <- ww_env$ww_plot(entry, title, labels = city_pathogen_alert_labels(lang(), entry$current$status[1]))
       widget <- plotly::layout(widget, autosize = TRUE,
@@ -397,12 +398,11 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       shiny::req(input$city, input$pathogen, input$window)
       days <- suppressWarnings(as.integer(input$window))
       end_date <- value$analysis_end
-      start_date <- if (is.na(days) || days <= 0L) {
-        # "All available data" starts at the first sample of THIS series, not of the whole dataset.
-        raw <- value$data[[paste0(input$pathogen, "_raw")]]
-        series_dates <- value$data$Collection_Date[value$data$City == input$city & is.finite(raw)]
-        if (length(series_dates)) min(series_dates) else min(value$data$Collection_Date, na.rm = TRUE)
-      } else end_date - days + 1L
+      # Never start before the first sample of THIS series (also for fixed windows), so both figures align.
+      raw <- value$data[[paste0(input$pathogen, "_raw")]]
+      series_dates <- value$data$Collection_Date[value$data$City == input$city & is.finite(raw)]
+      first_date <- if (length(series_dates)) min(series_dates) else min(value$data$Collection_Date, na.rm = TRUE)
+      start_date <- if (is.na(days) || days <= 0L) first_date else max(end_date - days + 1L, first_date)
       # Real-time LOD per sample (cheap to compute, independent of the growth-alert section).
       lod_table <- value$ww_lod
       lod_by_date <- if (is.data.frame(lod_table)) {
