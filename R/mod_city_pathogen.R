@@ -64,8 +64,12 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
   quantified <- positive[positive > lod]
   raw_quantile <- if (length(quantified)) as.numeric(stats::quantile(quantified, config$city_pathogen$raw_cap_prob,
     na.rm = TRUE, names = FALSE, type = config$preprocessing$quantile_type)) else lod
-  candidates <- c(raw_quantile, visible$smooth[visible$smooth > 0], cuts)
-  y_limit <- max(candidates[is.finite(candidates)], na.rm = TRUE)
+  # The axis follows the data. The medium cutoff is always shown; the high cutoff only when the data come
+  # within half of it, so a far-away cutoff does not flatten the series against the bottom of the figure.
+  data_max <- c(raw_quantile, visible$smooth[visible$smooth > 0])
+  data_max <- if (any(is.finite(data_max))) max(data_max[is.finite(data_max)]) else NA_real_
+  y_limit <- max(c(data_max, cuts[1])[is.finite(c(data_max, cuts[1]))], na.rm = TRUE)
+  if (is.finite(cuts[2]) && y_limit >= .5 * cuts[2]) y_limit <- max(y_limit, cuts[2])
   if (!is.finite(y_limit) || y_limit <= 0) y_limit <- max(lod * 10, 1)
 
   observed$truncated <- observed$raw > y_limit
@@ -86,7 +90,7 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
   bands <- NULL
   if (all(is.finite(cuts)) && cuts[1] <= cuts[2]) {
     bands <- data.frame(ymin = c(0, cuts[1], cuts[2]),
-      ymax = c(cuts[1], cuts[2], y_limit), level = c("low", "medium", "high"))
+      ymax = pmin(c(cuts[1], cuts[2], y_limit), y_limit), level = c("low", "medium", "high"))
     bands <- bands[bands$ymax > bands$ymin, , drop = FALSE]
   }
   labels <- c(raw = tr("raw_observations", lang), nondetect = tr("nondetect_at_lod", lang),
@@ -97,7 +101,7 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
     plot <- plot + ggplot2::geom_rect(data = bands,
       ggplot2::aes(xmin = start_date, xmax = end_date, ymin = ymin, ymax = ymax, fill = level),
       inherit.aes = FALSE, alpha = .28) +
-      ggplot2::geom_hline(yintercept = cuts, color = "#6f7f89", linetype = "dashed", linewidth = .45)
+      ggplot2::geom_hline(yintercept = cuts[cuts <= y_limit], color = "#6f7f89", linetype = "dashed", linewidth = .45)
   }
   if (nrow(regular)) {
     plot <- plot + ggplot2::geom_point(data = regular,
