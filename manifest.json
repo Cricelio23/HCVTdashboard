@@ -3557,7 +3557,7 @@
       "checksum": "05bdb783ee6514c8c072e47680af8ff7"
     },
     ".RData": {
-      "checksum": "1cb57260c0df73dff162cc2af2da00a5"
+      "checksum": "a83da5ec6940f02d757f2a7658ccaf1d"
     },
     "Agents.md": {
       "checksum": "2e8ca55d41afb961d4029840ed7dece3"
@@ -3566,43 +3566,37 @@
       "checksum": "fce9b4c6be11bbf41806f0df71238e1f"
     },
     "cache/dashboard-data.rds": {
-      "checksum": "0af64271dc8efa07ca84a6e996572263"
+      "checksum": "0454a93e3537fd3bec1272f30c1206e6"
+    },
+    "config/ww_thresholds.csv": {
+      "checksum": "b12afae4a0091eb0a9c7a18791519f41"
     },
     "R/00_packages.R": {
-      "checksum": "70482ab1079ebea26c9e49b634057b75"
+      "checksum": "3d59b02a924123bdd04916003aed3800"
     },
     "R/01_config.R": {
-      "checksum": "0f9a9c501a72c6eb38eea2ed0d306b43"
+      "checksum": "428ff54364398b63edb314bf42b142df"
     },
     "R/02_read_data.R": {
-      "checksum": "2520f8e1422ec2efb9b2acd5bc4ff503"
+      "checksum": "6db57c0b8a5740543b3f9e15605a7d14"
     },
     "R/app_init.R": {
-      "checksum": "168d2ded9005b3573778a53a2e53c21a"
+      "checksum": "1d906426d714bbb86b9309a934e0aced"
     },
     "R/app_server.R": {
-      "checksum": "5c4bb92474475d719bfdb241581477bf"
+      "checksum": "3a0447211f250874a552e0edaaf9d9e8"
     },
     "R/app_ui.R": {
-      "checksum": "b21461796b6a2752c82eddfaa79d8f6d"
+      "checksum": "ad47d6b5b98b28dd4b54eb226b314cdb"
     },
     "R/app_utils.R": {
-      "checksum": "c8e2516f62afd71db6525980029e7206"
-    },
-    "R/dashboard_export/PROMPT_integracion.md": {
-      "checksum": "0af97a7d9899bc78ac76fac610eec960"
-    },
-    "R/dashboard_export/test_ww_trend.R": {
-      "checksum": "b07b52dfe34ad7a00db88555629f0669"
-    },
-    "R/dashboard_export/ww_trend.R": {
-      "checksum": "d9c03a46083409e9542f4b6fa13fa33b"
+      "checksum": "6899b0ea19c001891e0551c7713aa054"
     },
     "R/i18n.R": {
-      "checksum": "bd1917ace377dcb1ceffc5ba8e30d136"
+      "checksum": "f2963750e99986b4c025a4cb1d40b751"
     },
     "R/mod_city_pathogen.R": {
-      "checksum": "ab458fda9047807533efe2e927bba022"
+      "checksum": "9242c13af8ad7c0edbf522f8aaf58d46"
     },
     "R/mod_city_update.R": {
       "checksum": "1349c1b5ae7043da31c24ec1e3d548cf"
@@ -3625,8 +3619,8 @@
     "R/utils_wval.R": {
       "checksum": "88933b7a6845e449f7b8520ffd208b24"
     },
-    "R/ww_publication_store.R": {
-      "checksum": "f7cc21bf4a244efc9eae6da8a2fc640b"
+    "R/ww_alerts.R": {
+      "checksum": "2d6178c005af032ba57b18ef8bdb622f"
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"
@@ -3636,6 +3630,27 @@
     },
     "tests/20261120_MetricText_CrisNewDashboard.docx": {
       "checksum": "61a69b4729d9a3839e4ff7dbbcb3cf48"
+    },
+    "tools/calibrate_ww.R": {
+      "checksum": "2da71f81b73d7baacab8d37d2fab1a12"
+    },
+    "ww_functions/R/ww_alert.R": {
+      "checksum": "570372cf03be1a019991141a1c046251"
+    },
+    "ww_functions/R/ww_calibrate.R": {
+      "checksum": "17e2204117913ebb90e2b2933bf88c3a"
+    },
+    "ww_functions/R/ww_core.R": {
+      "checksum": "855778ba9e5ba2bf5650f46767b763d7"
+    },
+    "ww_functions/R/ww_data.R": {
+      "checksum": "a628cebbbfb4e278d16e16efe44be5a3"
+    },
+    "ww_functions/R/ww_plot.R": {
+      "checksum": "416188cc97b907f1a62982d7d55caec9"
+    },
+    "ww_functions/README.md": {
+      "checksum": "5bd8ae43c3f3beb7c9ae79f0a66bb819"
     },
     "www/hcvt_ww.png": {
       "checksum": "1136233251d47df8c17c904c397271a1"

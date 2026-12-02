@@ -162,6 +162,17 @@ app_ui <- function(app) {
         .metric-card-label { margin-bottom: 8px; color: #31536a; font-size: 12px;
           font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
         .metric-card-value { color: #102f45; font-size: 23px; font-weight: 800; }
+        .metric-cards > .shiny-html-output:has(.ww-alert-card) { grid-column: 1 / -1; }
+        /* Never display:none an output: Shiny would treat it as hidden and never render it. */
+        .metric-cards > .shiny-html-output:empty { grid-column: 1 / -1; height: 0; margin-top: -14px; }
+        .ww-alert-toggle { margin: 12px 0 0; }
+        .ww-alert-toggle .btn { color: #004976; background: #fff; border: 1px solid #004976;
+          border-radius: 5px; font-weight: 700; }
+        .metric-card-detail { margin-top: 8px; font-size: 13px; font-weight: 600; line-height: 1.45;
+          color: #31536a; }
+        .ww-alert-note { margin: 12px 0 0; padding: 12px 16px; border-radius: 7px; background: #fff;
+          box-shadow: 0 3px 12px rgba(23,55,78,.08); color: #31536a; font-size: 13px; }
+        .ww-alert-note p { margin: 0 0 6px; }
         .city-pathogen-plot { width: 100%; min-width: 0; overflow: hidden; padding: 12px;
           border-radius: 8px; background: #fff; box-shadow: 0 3px 12px rgba(23,55,78,.08); }
         .city-pathogen-plot .plotly, .city-pathogen-plot .plot-container,

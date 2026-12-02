@@ -1,0 +1,81 @@
+"site_id","target","threshold","source","waves","detected_pct","alerts_outside_per_year","mean_lead_days","criterion_met","calibrated_on"
+"*","C_auris",62,"target (pooled over plants)",0,0,0,0,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","C_auris",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","C_auris",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"*","EV.D68",62,"target (pooled over plants)",9,88.9,0.23,54.5,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","EV.D68",62,"target (plant has 2 waves < 5)",2,100,0.62,26.5,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","EV.D68",62,"target (plant has 3 waves < 5)",3,66.7,0,58.5,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","EV.D68",62,"target (plant has 2 waves < 5)",2,100,0,76.5,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","EV.D68",62,"target (plant has 2 waves < 5)",2,100,0.31,56.5,NA,2026-12-02
+"*","HAV",62,"target (pooled over plants)",5,0,0.16,0,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","HAV",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","HAV",62,"target (plant has 2 waves < 5)",2,0,0.31,NA,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","HAV",62,"target (plant has 2 waves < 5)",2,0,0,NA,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","HAV",62,"target (plant has 1 waves < 5)",1,0,0.31,NA,NA,2026-12-02
+"*","HAdV_F",62,"target (pooled over plants)",11,63.6,0.23,54.3,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","HAdV_F",62,"target (plant has 4 waves < 5)",4,75,0,55.3,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","HAdV_F",62,"target (plant has 4 waves < 5)",4,75,0,67.3,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","HAdV_F",62,"target (plant has 1 waves < 5)",1,0,0.31,NA,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","HAdV_F",62,"target (plant has 2 waves < 5)",2,50,0.62,12,NA,2026-12-02
+"*","HMPV_4",25,"target (pooled over plants)",16,87.5,0.06,62.5,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","HMPV_4",25,"target (plant has 4 waves < 5)",4,100,0,97,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","HMPV_4",25,"target (plant has 3 waves < 5)",3,100,0,62.3,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","HMPV_4",25,"target (plant has 4 waves < 5)",4,75,0,58.3,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","HMPV_4",25,"plant",5,80,0.25,31.2,FALSE,2026-12-02
+"*","InfA_H1",62,"target (pooled over plants)",4,100,0.53,36.2,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","InfA_H1",62,"target (plant has 1 waves < 5)",1,100,0.43,29,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","InfA_H1",62,"target (plant has 1 waves < 5)",1,100,0.85,47,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","InfA_H1",62,"target (plant has 1 waves < 5)",1,100,0.42,30,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","InfA_H1",62,"target (plant has 1 waves < 5)",1,100,0.42,39,NA,2026-12-02
+"*","InfA_H3",62,"target (pooled over plants)",4,100,0,29.5,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","InfA_H3",62,"target (plant has 1 waves < 5)",1,100,0,26,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","InfA_H3",62,"target (plant has 1 waves < 5)",1,100,0,31,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","InfA_H3",62,"target (plant has 1 waves < 5)",1,100,0,31,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","InfA_H3",62,"target (plant has 1 waves < 5)",1,100,0,30,NA,2026-12-02
+"*","InfA_H5",40,"target (pooled over plants)",2,100,0.1,29.5,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","InfA_H5",40,"target (plant has 0 waves < 5)",0,NA,0.4,NA,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","InfA_H5",40,"target (plant has 1 waves < 5)",1,100,0,16,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","InfA_H5",40,"target (plant has 1 waves < 5)",1,100,0,43,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","InfA_H5",40,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"*","Influenza_A",62,"target (pooled over plants)",15,100,0.23,49.8,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","Influenza_A",62,"plant",5,100,0.21,46.4,TRUE,2026-12-02
+"Merced Wastewater Treatment Plant | CA","Influenza_A",62,"target (plant has 4 waves < 5)",4,100,0.2,69,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","Influenza_A",62,"target (plant has 3 waves < 5)",3,100,0.25,38,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","Influenza_A",62,"target (plant has 3 waves < 5)",3,100,0.25,41.7,NA,2026-12-02
+"*","Influenza_B",62,"target (pooled over plants)",9,100,0,29.9,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","Influenza_B",62,"target (plant has 3 waves < 5)",3,100,0,24.3,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","Influenza_B",62,"target (plant has 2 waves < 5)",2,100,0,64.5,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","Influenza_B",62,"target (plant has 2 waves < 5)",2,100,0,15.5,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","Influenza_B",62,"target (plant has 2 waves < 5)",2,100,0,18,NA,2026-12-02
+"*","MPXV_G2R",62,"target (pooled over plants)",1,0,0.23,0,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","MPXV_G2R",62,"target (plant has 1 waves < 5)",1,0,0.23,NA,NA,2026-12-02
+"*","NDM",62,"target (pooled over plants)",1,0,0,0,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","NDM",62,"target (plant has 1 waves < 5)",1,0,0,NA,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","NDM",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"*","Noro_G2",25,"target (pooled over plants)",25,92,0.44,53,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","Noro_G2",30,"plant",8,87.5,0.5,36.6,FALSE,2026-12-02
+"Merced Wastewater Treatment Plant | CA","Noro_G2",30,"plant",5,100,0.51,71.8,TRUE,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","Noro_G2",30,"plant",6,83.3,0.51,37.2,FALSE,2026-12-02
+"Woodland Water Pollution Control Facility | CA","Noro_G2",25,"plant",6,100,0.25,55.2,TRUE,2026-12-02
+"*","Parvo_B19",62,"target (pooled over plants)",0,0,0.33,0,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","Parvo_B19",62,"target (plant has 0 waves < 5)",0,NA,0.66,NA,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","Parvo_B19",62,"target (plant has 0 waves < 5)",0,NA,0.66,NA,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","Parvo_B19",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","Parvo_B19",62,"target (plant has 0 waves < 5)",0,NA,0,NA,NA,2026-12-02
+"*","RSV",50,"target (pooled over plants)",14,92.9,0,52.2,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","RSV",50,"target (plant has 4 waves < 5)",4,100,0,52.5,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","RSV",50,"target (plant has 4 waves < 5)",4,75,0,39.7,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","RSV",50,"target (plant has 3 waves < 5)",3,100,0,51.3,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","RSV",50,"target (plant has 3 waves < 5)",3,100,0,65,NA,2026-12-02
+"*","Rotavirus",50,"target (pooled over plants)",16,100,0.08,53.6,TRUE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","Rotavirus",50,"target (plant has 4 waves < 5)",4,100,0,28.5,NA,2026-12-02
+"Merced Wastewater Treatment Plant | CA","Rotavirus",50,"target (plant has 4 waves < 5)",4,100,0,67.2,NA,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","Rotavirus",50,"target (plant has 3 waves < 5)",3,100,0,102,NA,2026-12-02
+"Woodland Water Pollution Control Facility | CA","Rotavirus",50,"plant",5,100,0.31,33.8,TRUE,2026-12-02
+"*","SC2_N",25,"target (pooled over plants)",29,86.2,0.32,45.4,FALSE,2026-12-02
+"City of Davis Wastewater Treatment Plant | CA","SC2_N",30,"plant",10,90,0.17,48.7,TRUE,2026-12-02
+"Merced Wastewater Treatment Plant | CA","SC2_N",25,"plant",8,75,0.2,62.5,FALSE,2026-12-02
+"Turlock Regional Water Quality Control Facility | CA","SC2_N",30,"plant",5,80,0.25,44.2,FALSE,2026-12-02
+"Woodland Water Pollution Control Facility | CA","SC2_N",30,"plant",6,100,0.25,20.2,TRUE,2026-12-02
+"*","MeV",62,"target (pooled over plants)",1,0,0.66,0,FALSE,2026-12-02
+"Merced Wastewater Treatment Plant | CA","MeV",62,"target (plant has 1 waves < 5)",1,0,0.66,NA,NA,2026-12-02

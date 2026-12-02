@@ -43,8 +43,8 @@ app_server <- function(input, output, session, app) {
   })
 
   worker_sources <- normalizePath(file.path("R", c("01_config.R", "i18n.R",
-    "app_utils.R", "utils_percentiles.R", "utils_wval.R", "dashboard_export/ww_trend.R",
-    "ww_publication_store.R", "02_read_data.R")), winslash = "/", mustWork = FALSE)
+    "app_utils.R", "utils_percentiles.R", "utils_wval.R", "02_read_data.R", "ww_alerts.R")),
+    winslash = "/", mustWork = FALSE)
   apply_refresh <- function(refreshed, today) {
     valid <- is.null(refreshed$error) && !is.null(refreshed$model)
 
@@ -103,6 +103,43 @@ app_server <- function(input, output, session, app) {
       })
   }
 
+  # Growth alerts (work in progress): calculated on demand in a background process, shared by all
+  # sessions, and recalculated only when the data changed since the last calculation.
+  request_ww_alerts <- function() {
+    if (isTRUE(shiny::isolate(state$ww_computing))) return(invisible(NULL))
+    model_now <- shiny::isolate(state$model)
+    if (is.null(model_now)) return(invisible(NULL))
+    stamp <- shiny::isolate(state$updated_at)
+    if (!is.null(shiny::isolate(state$ww_alerts)) && identical(shiny::isolate(state$ww_alerts_stamp), stamp)) {
+      return(invisible(NULL))
+    }
+    state$ww_computing <- TRUE
+    state$ww_error <- NULL
+    data <- model_now$data
+    worker <- promises::future_promise({
+      for (path in worker_sources) sys.source(path, envir = environment())
+      load_or_compute_ww_alerts(data, cfg)
+    }, globals = list(worker_sources = worker_sources, cfg = cfg, data = data), seed = NULL)
+    promises::then(worker,
+      onFulfilled = function(alerts) {
+        state$ww_computing <- FALSE
+        if (is.null(alerts)) {
+          state$ww_error <- "no data"
+        } else {
+          state$ww_alerts <- alerts
+          state$ww_alerts_stamp <- stamp
+        }
+      },
+      onRejected = function(error) {
+        state$ww_computing <- FALSE
+        state$ww_error <- conditionMessage(error)
+        message("Growth alerts unavailable: ", conditionMessage(error))
+      })
+    invisible(NULL)
+  }
+  ww <- list(alerts = shiny::reactive(state$ww_alerts), computing = shiny::reactive(isTRUE(state$ww_computing)),
+    request = request_ww_alerts)
+
   # A new session checks once. The shared date ensures that only the first session
   # opened on a given Pacific Time day attempts the automatic download.
   shiny::observeEvent(TRUE, {
@@ -154,6 +191,6 @@ app_server <- function(input, output, session, app) {
   mod_city_update_server("city", model, lang, cfg)
   mod_summary_server("summary", model, lang, cfg)
   mod_influenza_server("influenza", model, lang, cfg)
-  mod_city_pathogen_server("city_pathogen", model, lang, cfg)
+  mod_city_pathogen_server("city_pathogen", model, lang, cfg, ww)
   mod_home_server("home", model, lang, cfg)
 }

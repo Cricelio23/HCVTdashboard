@@ -59,7 +59,9 @@ download_data <- function(config) {
   csv <- httr2::resp_body_string(httr2::req_perform(request))
   scan <- as.data.frame(readr::read_csv(I(csv), show_col_types = FALSE, progress = FALSE))
   aliases <- c("MPXV_dD14-16_gc_g_dry_weight" = "MPXV_dD14.16_gc_g_dry_weight",
-    "EV-D68_gc_g_dry_weight" = "EV.D68_gc_g_dry_weight")
+    "EV-D68_gc_g_dry_weight" = "EV.D68_gc_g_dry_weight",
+    "MPXV_dD14-16_num_wells" = "MPXV_dD14.16_num_wells",
+    "EV-D68_num_wells" = "EV.D68_num_wells")
   for (old in names(aliases)) {
     if (old %in% names(scan) && !aliases[[old]] %in% names(scan)) names(scan)[names(scan) == old] <- aliases[[old]]
   }
@@ -79,8 +81,15 @@ download_data <- function(config) {
   # Modesto uses CDPH only, avoiding duplicate samples from two providers.
   scan <- scan[scan$City %in% setdiff(config$cities, "Modesto"), , drop = FALSE]
   wval_scan <- scan_wval_samples(scan, config)
-  scan <- scan[, c(required, names(config$pathogens)), drop = FALSE]
+  # PCR wells per sample (used by the growth alerts to separate LOD groups).
+  wells_columns <- paste0(names(config$pathogens), "_wells")
+  for (pathogen in names(config$pathogens)) {
+    wells_source <- sub("_gc_g_dry_weight$", "_num_wells", unname(config$source_columns[pathogen]))
+    scan[[paste0(pathogen, "_wells")]] <- if (wells_source %in% names(scan)) as_number(scan[[wells_source]]) else NA_real_
+  }
+  scan <- scan[, c(required, names(config$pathogens), wells_columns), drop = FALSE]
   modesto <- download_cdph(config)
+  modesto[wells_columns] <- NA_real_
   result <- rbind(scan, modesto[, names(scan), drop = FALSE])
   attr(result, "wval_samples") <- rbind(wval_scan, attr(modesto, "wval_samples"))
   result
@@ -232,6 +241,12 @@ prepare_data <- function(data, config, as_of_date = Sys.Date()) {
       result[[pathogen]] <- winsorize_observations(values, dates, config)
       result[[paste0(pathogen, "_10")]] <- rolling_mean(result[[pathogen]], config$moving_days,
         config$preprocessing$min_window_samples)
+      wells <- paste0(pathogen, "_wells")
+      if (wells %in% names(x)) {
+        first_wells <- tapply(x[[wells]], as.character(x$Collection_Date),
+          function(v) { v <- v[is.finite(v)]; if (length(v)) v[1L] else NA_real_ })
+        result[[wells]] <- as.numeric(first_wells[as.character(dates)])
+      }
     }
     output[[site]] <- result
   }
@@ -308,6 +323,12 @@ read_all_data <- function(config = app_config(), force_refresh = FALSE) {
   tryCatch({
     loaded <- load_app_data(config, force_refresh = force_refresh)
     model <- build_app_model(loaded$data, config)
+    # Only the cheap real-time LOD is computed here. The growth alerts (slow) are calculated
+    # on demand, when someone opens that section. Neither may prevent the dashboard from loading.
+    model$ww_lod <- tryCatch(compute_ww_lod(model$data, config), error = function(e) {
+      message("Real-time LOD unavailable: ", conditionMessage(e))
+      NULL
+    })
     sample_dates <- loaded$data$Collection_Date
     scan_dates <- sample_dates[loaded$data$City != "Modesto"]
     modesto_dates <- sample_dates[loaded$data$City == "Modesto"]

@@ -11,6 +11,7 @@ suppressPackageStartupMessages({
   library(readr)
   library(Kendall)
   library(shinymanager)
+  library(data.table)
   library(future)
   library(promises)
 })
