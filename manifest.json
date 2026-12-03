@@ -3565,9 +3565,6 @@
     "cache/dashboard-data.rds": {
       "checksum": "c1077108f4d884e4f3670336fc6fe084"
     },
-    "cache/ww-alerts.rds": {
-      "checksum": "2aa60e3ecc0dd68684c22f038eef7059"
-    },
     "config/ww_thresholds.csv": {
       "checksum": "e65f64870a4155c172c5232452aeab2b"
     },
@@ -3624,9 +3621,6 @@
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"
-    },
-    "run_app.R": {
-      "checksum": "3688539dcfe6ee200a716beeee7ff22a"
     },
     "tests/20261120_MetricText_CrisNewDashboard.docx": {
       "checksum": "61a69b4729d9a3839e4ff7dbbcb3cf48"
