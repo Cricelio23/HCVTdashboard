@@ -184,9 +184,9 @@ level_cutoffs <- function(series, pathogen, end_date, config) {
 }
 
 calculate_metric <- function(series, pathogen, end_date, config, trend_test = mk_test,
-    pc_end_date = end_date) {
+    pc_end_date = end_date, level_end_date = end_date) {
   result <- list(pc = NA_real_, pc_status = NA_character_, level = NA_character_, trend = NA_character_)
-  result$wlevel <- calculate_wlevel(series, pathogen, end_date, config)
+  result$wlevel <- calculate_wlevel(series, pathogen, level_end_date, config)
   level_groups <- c(very_low = "low", low = "low", moderate = "medium", high = "high",
     very_high = "high", detected = "detected", not_detected = "not_detected",
     insufficient_data = "insufficient_data")
@@ -213,15 +213,17 @@ calculate_metric <- function(series, pathogen, end_date, config, trend_test = mk
     result$pc_status <- if (pc_positive) "sporadic" else "nd"
   }
 
-  recent <- series[series$date >= end_date - 13L & series$date <= end_date, , drop = FALSE]
+  # The trend is read at the same reference date as the level (the location's own last sample when it is slightly behind).
+  trend_end <- level_end_date
+  recent <- series[series$date >= trend_end - 13L & series$date <= trend_end, , drop = FALSE]
   if (!any(is.finite(recent$raw))) return(result)
-  week <- recent[recent$date >= end_date - 6L, , drop = FALSE]
+  week <- recent[recent$date >= trend_end - 6L, , drop = FALSE]
   n_positive <- sum(recent$raw > 0, na.rm = TRUE)
   has_week <- any(is.finite(week$raw))
   enough <- n_positive >= config$min_positive
 
   if (enough) {
-    values <- series$smooth[series$date >= end_date - config$trend_days + 1L]
+    values <- series$smooth[series$date >= trend_end - config$trend_days + 1L & series$date <= trend_end]
     values <- values[is.finite(values)]
     if (length(values) >= 3L) {
       result$trend <- if (length(unique(values)) == 1L) "no_trend" else trend_test(values)
@@ -240,8 +242,11 @@ calculate_metrics <- function(data, locations, config, end_date, county = FALSE,
     series <- metric_series(data, grid$location[i], grid$pathogen[i], end_date, county)
     observed_dates <- series$date[is.finite(series$raw)]
     if (length(observed_dates)) grid$last_sample_date[i] <- max(observed_dates)
+    # The level is read at the location's own last sample date when it is only a few days behind the dataset.
+    location_last <- if (nrow(series) && any(!is.na(series$date))) max(series$date, na.rm = TRUE) else end_date
+    level_end <- if (as.numeric(end_date - location_last) <= config$wlevel$max_lag_days) location_last else end_date
     value <- calculate_metric(series, grid$pathogen[i], end_date, config, trend_test,
-      pc_end_date = pc_end_date)
+      pc_end_date = pc_end_date, level_end_date = level_end)
     for (key in names(value)) grid[i, key] <- value[[key]]
   }
   grid

@@ -61,7 +61,9 @@ app_config <- function() {
       pathogens = c(SC2_N_norm_PMMoV = "covid", Influenza_A_norm_PMMoV = "influenza", RSV_norm_PMMoV = "rsv"),
       cuts = list(covid = c(2.6, 4.9, 7.9, 11.6), influenza = c(2.4, 5.5, 10.2, 15.6),
         rsv = c(1.7, 3.4, 5.4, 8.1))),
-    wlevel = list(months = 24L, exclude_days = 7L, recent_week_days = 7L,
+    # max_lag_days: a location that is behind the latest sample of the dataset keeps its own last-sample date as the
+    # reference for its level, as long as that date is at most this many days older (otherwise the level is NA).
+    wlevel = list(months = 24L, exclude_days = 7L, recent_week_days = 7L, max_lag_days = 14L,
       min_history_weeks = 78L, ndm_min_history_weeks = 10L, quantile_type = 7L,
       pathogens = list(covid = "SC2_N_norm_PMMoV",
         influenza = c("Influenza_A_norm_PMMoV", "InfA_H1_norm_PMMoV", "InfA_H3_norm_PMMoV"),
