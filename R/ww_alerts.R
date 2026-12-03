@@ -27,9 +27,10 @@ ww_read_thresholds <- function(config) {
 # Dashboard data -> data.frame shaped like WastewaterSCAN's scan.csv (what ww_long() expects).
 ww_alert_scan <- function(data, config, years = config$ww_alerts$history_years) {
   x <- data[data$City %in% ww_alert_cities(config), , drop = FALSE]
-  # Alerts only use the most recent `years` years (NULL = everything).
+  # Alerts only use the most recent `years` years plus the warm-up days (NULL = everything).
   if (!is.null(years) && is.finite(years) && nrow(x)) {
-    x <- x[x$Collection_Date >= max(x$Collection_Date, na.rm = TRUE) - round(365.25 * years), , drop = FALSE]
+    warmup <- if (is.null(config$ww_alerts$warmup_days)) 0L else config$ww_alerts$warmup_days
+    x <- x[x$Collection_Date >= max(x$Collection_Date, na.rm = TRUE) - round(365.25 * years) - warmup, , drop = FALSE]
   }
   scan <- data.frame(City = x$City, Site_Name = x$Site_Name, State_Abbr = config$ww_alerts$state,
     Collection_Date = x$Collection_Date, stringsAsFactors = FALSE)
@@ -50,6 +51,20 @@ ww_alert_active_targets <- function(scan) {
   sub("_gc_g_dry_weight$", "", conc[has_data])
 }
 
+# Drops the warm-up days from what is shown: the fit and the filter use them, the figure keeps the last `years` years.
+ww_alert_trim <- function(result, from) {
+  d <- result$daily
+  if (!is.data.frame(d) || !any(d$date >= from)) return(result)
+  result$daily <- d[d$date >= from, , drop = FALSE]
+  ep <- result$episodes
+  if (is.data.frame(ep) && nrow(ep)) {
+    ep <- ep[ep$end >= from, , drop = FALSE]
+    ep$start <- pmax(ep$start, from)
+    result$episodes <- ep
+  }
+  result
+}
+
 # Alerts for every plant and pathogen of the dashboard. Returns NULL when there is nothing to analyse.
 compute_ww_alerts <- function(data, config, scan = ww_alert_scan(data, config),
     thresholds = ww_read_thresholds(config)) {
@@ -63,6 +78,11 @@ compute_ww_alerts <- function(data, config, scan = ww_alert_scan(data, config),
   summary$city <- site_city$City[match(summary$site_id, site_city$site_id)]
   summary$pathogen <- paste0(summary$target, "_norm_PMMoV")
   names(result$results) <- paste(summary$city, summary$pathogen, sep = "\r")
+  years <- config$ww_alerts$history_years
+  if (!is.null(years) && is.finite(years)) {
+    from <- max(scan$Collection_Date, na.rm = TRUE) - round(365.25 * years)
+    result$results <- lapply(result$results, ww_alert_trim, from = from)
+  }
   result$summary <- summary
   result$thresholds <- thresholds
   result$calibrated <- !is.null(thresholds)
@@ -100,7 +120,8 @@ load_or_compute_ww_alerts <- function(data, config) {
   scan <- ww_alert_scan(data, config)
   thresholds <- ww_read_thresholds(config)
   signature <- ww_alerts_signature(scan, thresholds,
-    settings = list(config$ww_alerts$min_quantified, config$ww_alerts$min_quantified_by_target))
+    settings = list(config$ww_alerts$min_quantified, config$ww_alerts$min_quantified_by_target,
+      config$ww_alerts$history_years, config$ww_alerts$warmup_days))
   path <- ww_alerts_cache_path(config)
   old <- if (file.exists(path)) tryCatch(readRDS(path), error = function(e) NULL) else NULL
   if (is.list(old) && identical(old$signature, signature) && !is.null(old$alerts)) return(old$alerts)

@@ -360,7 +360,7 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
     })
     output$alert_note <- shiny::renderUI({
       if (!alerts_on()) return(NULL)
-      shiny::div(class = "ww-alert-note", shiny::p(tr("alert_note_realtime", lang())),
+      shiny::div(class = "ww-alert-note", shiny::p(sprintf(tr("alert_note_realtime", lang()), config$ww_alerts$history_years)),
         shiny::p(tr("alert_note_rule", lang())), shiny::p(tr("alert_note_change", lang())),
         shiny::p(tr("alert_note_validation", lang())))
     })
