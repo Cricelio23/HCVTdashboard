@@ -72,7 +72,9 @@
 ww_calibrate <- function(scan, targets, sites = NULL, grid = c(25, 30, 40, 50, 62), min_detect = 0.9, min_waves_plant = 5L,
                          window = 14L, rule = "conservative", min_quantified = 3L, min_rise = 0.3, min_days = 61L,
                          lod_targets = targets, lod_by = "plant", fit_method = "map", path = NULL, half_life = NULL,
-                         groups = NULL, min_waves_target = 4L, default_threshold = 62) {
+                         groups = NULL, min_waves_target = 4L, default_threshold = 62, min_quantified_by = NULL) {
+  # Local change (dashboard): `min_quantified_by` = named vector (target -> min_quantified) overriding `min_quantified` for those targets.
+  mq_of <- function(tg) if (!is.null(min_quantified_by) && tg %in% names(min_quantified_by)) as.integer(min_quantified_by[[tg]]) else min_quantified
   # Local changes (dashboard): `half_life` (recency weights, see .ww_calib_series) and `groups` (named list of target names): a target with fewer than
   # `min_waves_target` (effective) waves inherits the threshold chosen on the pooled waves of its group; its plants then inherit that value.
   group_of <- function(tg) { hit <- names(groups)[vapply(groups, function(x) tg %in% x, logical(1))]; if (length(hit)) hit[[1]] else NA_character_ }
@@ -82,7 +84,7 @@ ww_calibrate <- function(scan, targets, sites = NULL, grid = c(25, 30, 40, 50, 6
   combos <- unique(as.data.frame(lodded)[lodded$target %in% targets & !is.na(lodded$conc), c("site_id", "target")])
   ref_date <- max(as.Date(as.data.frame(lodded)$date), na.rm = TRUE)
   g <- do.call(rbind, lapply(seq_len(nrow(combos)), function(i) {
-    x <- tryCatch(.ww_calib_series(ww_prepare(lodded, combos$site_id[i], combos$target[i]), grid, window, ru, min_quantified, min_rise, min_days, fit_method,
+    x <- tryCatch(.ww_calib_series(ww_prepare(lodded, combos$site_id[i], combos$target[i]), grid, window, ru, mq_of(combos$target[i]), min_rise, min_days, fit_method,
                                    half_life = half_life, ref_date = ref_date),
                   error = function(e) NULL)
     if (is.null(x)) NULL else cbind(site_id = combos$site_id[i], target = combos$target[i], x)

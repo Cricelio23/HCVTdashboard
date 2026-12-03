@@ -44,7 +44,11 @@ app_config <- function() {
     ww_alerts = list(exclude_cities = "Modesto", state = "CA",
       thresholds_file = "config/ww_thresholds.csv", default_threshold = 62,
       # Alerts use only the most recent years of data (NULL = all of it).
-      history_years = 3),
+      history_years = 3,
+      # An alert may start only if at least this many of the last 5 samples were quantified. Seasonal pathogens
+      # with many non-detects at low levels use 2 (sensitivity analysis: earlier onset, no summer alerts).
+      min_quantified = 3L,
+      min_quantified_by_target = c(HMPV_4 = 2L, Influenza_B = 2L)),
     preprocessing = list(version = 11L, winsor_prob = .99, window_days = 14L,
       quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L,
       # Winsorization is only computed for the most recent years; older samples keep their raw value.

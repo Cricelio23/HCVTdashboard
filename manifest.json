@@ -3566,16 +3566,16 @@
       "checksum": "fce9b4c6be11bbf41806f0df71238e1f"
     },
     "cache/dashboard-data.rds": {
-      "checksum": "458b6babdb46d1feddde963e07a4e880"
+      "checksum": "8ef4fdc1540c0563e665d7c902da65af"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "9711436f6f4acd50b4386363dd36c719"
+      "checksum": "e65f64870a4155c172c5232452aeab2b"
     },
     "R/00_packages.R": {
       "checksum": "3d59b02a924123bdd04916003aed3800"
     },
     "R/01_config.R": {
-      "checksum": "cbaa2ee806a62976d025dec860411dfa"
+      "checksum": "b571b77436b3819703d321e9801fe894"
     },
     "R/02_read_data.R": {
       "checksum": "6db57c0b8a5740543b3f9e15605a7d14"
@@ -3620,7 +3620,7 @@
       "checksum": "88933b7a6845e449f7b8520ffd208b24"
     },
     "R/ww_alerts.R": {
-      "checksum": "9e7ae6a6f31a002967e79a6c36dedd6c"
+      "checksum": "924f8bf993a6818625057e5a8943e060"
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"
@@ -3635,10 +3635,10 @@
       "checksum": "4e4088618e163d7f8b69a73017f14e2b"
     },
     "ww_functions/R/ww_alert.R": {
-      "checksum": "570372cf03be1a019991141a1c046251"
+      "checksum": "b1efed7da0eb3aafb95af00caa3d7e3b"
     },
     "ww_functions/R/ww_calibrate.R": {
-      "checksum": "538e9ecab978968254ecfa87de59d381"
+      "checksum": "05278d89eaa2ea852d5592a4058dfa72"
     },
     "ww_functions/R/ww_core.R": {
       "checksum": "855778ba9e5ba2bf5650f46767b763d7"
@@ -3650,7 +3650,7 @@
       "checksum": "416188cc97b907f1a62982d7d55caec9"
     },
     "ww_functions/README.md": {
-      "checksum": "7ad4a035c17fd563c0cf24cbf145801f"
+      "checksum": "e27208472b655c04c89c936ad67d2e51"
     },
     "www/hcvt_ww.png": {
       "checksum": "1136233251d47df8c17c904c397271a1"

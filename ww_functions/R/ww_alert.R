@@ -112,7 +112,9 @@ ww_threshold_for <- function(calibration, site, target, default = 62) {
 #' @param lod_targets targets pooled to estimate the LOD of each plant (default: `targets`)
 #' @param ... further arguments of ww_alert() (rule, window, min_quantified, ...)
 #' @return list(summary = one row per plant and target with the current state, results = named list of ww_alert() outputs)
-ww_alert_all <- function(scan, targets, calibration = NULL, sites = NULL, lod_targets = targets, lod_by = "plant", ref_date = NULL, ...) {
+ww_alert_all <- function(scan, targets, calibration = NULL, sites = NULL, lod_targets = targets, lod_by = "plant", ref_date = NULL, min_quantified_by = NULL, ...) {
+  # Local change (dashboard): `min_quantified_by` = named vector (target -> min_quantified) overriding `min_quantified` for those targets.
+  dots <- list(...)
   long <- ww_long(scan, unique(c(targets, lod_targets)))
   if (!is.null(sites)) long <- long[long$site_id %in% sites, ]
   lodded <- ww_lod(long, by = lod_by)
@@ -122,7 +124,9 @@ ww_alert_all <- function(scan, targets, calibration = NULL, sites = NULL, lod_ta
   for (i in seq_len(nrow(combos))) {
     s <- combos$site_id[i]; tg <- combos$target[i]; key <- paste(s, tg, sep = " || ")
     th <- ww_threshold_for(calibration, s, tg)
-    out <- tryCatch(ww_alert(ww_prepare(lodded, s, tg), threshold = th, ref_date = ref_date, target = tg, ...),
+    args <- dots
+    if (!is.null(min_quantified_by) && tg %in% names(min_quantified_by)) args$min_quantified <- as.integer(min_quantified_by[[tg]])
+    out <- tryCatch(do.call(ww_alert, c(list(ww_prepare(lodded, s, tg), threshold = th, ref_date = ref_date, target = tg), args)),
                     error = function(e) list(current = data.frame(date = as.Date(NA), status = "insufficient", label = "Insufficient data", colour = "#969696",
                                                                   P_growth = NA_real_, days_P_above = NA_integer_, days_in_alert = NA_integer_, level = NA_real_,
                                                                   below_lod = NA, change_pct = NA_real_, change_lo = NA_real_, change_hi = NA_real_,

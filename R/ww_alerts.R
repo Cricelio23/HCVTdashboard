@@ -55,7 +55,8 @@ compute_ww_alerts <- function(data, config, scan = ww_alert_scan(data, config),
     thresholds = ww_read_thresholds(config)) {
   targets <- ww_alert_active_targets(scan)
   if (!nrow(scan) || !length(targets)) return(NULL)
-  result <- ww_env$ww_alert_all(scan, targets, calibration = thresholds)
+  result <- ww_env$ww_alert_all(scan, targets, calibration = thresholds,
+    min_quantified = config$ww_alerts$min_quantified, min_quantified_by = config$ww_alerts$min_quantified_by_target)
   site_city <- unique(scan[c("City", "Site_Name")])
   site_city$site_id <- paste(site_city$Site_Name, config$ww_alerts$state, sep = " | ")
   summary <- result$summary
@@ -87,18 +88,19 @@ ww_alert_key <- function(city, pathogen) paste(city, pathogen, sep = "\r")
 # The analysis takes a few seconds per plant; reuse it while data, thresholds and code are unchanged.
 ww_alerts_cache_path <- function(config) file.path(dirname(data_cache_path(config)), "ww-alerts.rds")
 
-ww_alerts_signature <- function(scan, thresholds) {
+ww_alerts_signature <- function(scan, thresholds, settings = NULL) {
   code <- unname(tools::md5sum(list.files(file.path("ww_functions", "R"), full.names = TRUE)))
   tmp <- tempfile("ww-signature-")
   on.exit(unlink(tmp), add = TRUE)
-  writeBin(serialize(list(scan, thresholds, code, 1L), connection = NULL, version = 2), tmp)
+  writeBin(serialize(list(scan, thresholds, code, settings, 1L), connection = NULL, version = 2), tmp)
   unname(tools::md5sum(tmp))
 }
 
 load_or_compute_ww_alerts <- function(data, config) {
   scan <- ww_alert_scan(data, config)
   thresholds <- ww_read_thresholds(config)
-  signature <- ww_alerts_signature(scan, thresholds)
+  signature <- ww_alerts_signature(scan, thresholds,
+    settings = list(config$ww_alerts$min_quantified, config$ww_alerts$min_quantified_by_target))
   path <- ww_alerts_cache_path(config)
   old <- if (file.exists(path)) tryCatch(readRDS(path), error = function(e) NULL) else NULL
   if (is.list(old) && identical(old$signature, signature) && !is.null(old$alerts)) return(old$alerts)
@@ -136,7 +138,8 @@ ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(confi
   targets <- ww_alert_active_targets(scan)
   run <- function(h) ww_env$ww_calibrate(scan, targets, grid = grid, min_waves_plant = min_waves_plant,
     min_waves_target = min_waves_target, groups = groups, half_life = h,
-    default_threshold = config$ww_alerts$default_threshold)
+    default_threshold = config$ww_alerts$default_threshold, min_quantified = config$ww_alerts$min_quantified,
+    min_quantified_by = config$ww_alerts$min_quantified_by_target)
   main <- run(half_life)
   thr <- main$thresholds
   if (length(stability_half_lives)) {
