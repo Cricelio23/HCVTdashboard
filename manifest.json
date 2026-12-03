@@ -3566,7 +3566,7 @@
       "checksum": "c1077108f4d884e4f3670336fc6fe084"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "e65f64870a4155c172c5232452aeab2b"
+      "checksum": "ae47f7d3e7cb4bf46f6b3e002eda9d05"
     },
     "R/00_packages.R": {
       "checksum": "3d59b02a924123bdd04916003aed3800"
@@ -3593,7 +3593,7 @@
       "checksum": "5c6b8af80ac6bed2637d12d6e182362b"
     },
     "R/mod_city_pathogen.R": {
-      "checksum": "056881d7d7348614438ba431cb1c5ba6"
+      "checksum": "dffa9513469145bda051278bc737c63c"
     },
     "R/mod_city_update.R": {
       "checksum": "1349c1b5ae7043da31c24ec1e3d548cf"
@@ -3617,7 +3617,7 @@
       "checksum": "88933b7a6845e449f7b8520ffd208b24"
     },
     "R/ww_alerts.R": {
-      "checksum": "0bb6067ef8329a69a4d0429c64971f82"
+      "checksum": "ee6b44b8137e177e20f7ec7098d44cc9"
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"

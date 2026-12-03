@@ -388,8 +388,10 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
           tr("alert_no_series", lang())))
       days <- suppressWarnings(as.integer(input$window))
       end_date <- value$analysis_end
-      first_date <- min(entry$daily$date, na.rm = TRUE)
-      start_date <- if (is.na(days) || days <= 0L) first_date else max(end_date - days + 1L, first_date)
+      # Start at the first sample inside the window (not at the window limit), as in the main figure.
+      sampled <- entry$daily$date[!is.na(entry$daily$conc)]
+      if (!is.na(days) && days > 0L) sampled <- sampled[sampled >= end_date - days + 1L]
+      start_date <- if (length(sampled)) min(sampled) else min(entry$daily$date, na.rm = TRUE)
       title <- paste(input$city, unname(pathogen_labels(config, lang())[input$pathogen]), sep = " - ")
       widget <- ww_env$ww_plot(entry, title, labels = city_pathogen_alert_labels(lang(), entry$current$status[1]))
       widget <- plotly::layout(widget, autosize = TRUE,
@@ -402,11 +404,13 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       shiny::req(input$city, input$pathogen, input$window)
       days <- suppressWarnings(as.integer(input$window))
       end_date <- value$analysis_end
-      # Never start before the first sample of THIS series (also for fixed windows), so both figures align.
+      # Start at the first sample of THIS series inside the window (a series may have gaps), so no empty stretch is shown.
       raw <- value$data[[paste0(input$pathogen, "_raw")]]
       series_dates <- value$data$Collection_Date[value$data$City == input$city & is.finite(raw)]
-      first_date <- if (length(series_dates)) min(series_dates) else min(value$data$Collection_Date, na.rm = TRUE)
-      start_date <- if (is.na(days) || days <= 0L) first_date else max(end_date - days + 1L, first_date)
+      window_start <- if (is.na(days) || days <= 0L) NULL else end_date - days + 1L
+      if (!is.null(window_start)) series_dates <- series_dates[series_dates >= window_start]
+      start_date <- if (length(series_dates)) min(series_dates) else if (!is.null(window_start)) window_start else
+        min(value$data$Collection_Date, na.rm = TRUE)
       # Real-time LOD per sample (cheap to compute, independent of the growth-alert section).
       lod_table <- value$ww_lod
       lod_by_date <- if (is.data.frame(lod_table)) {
