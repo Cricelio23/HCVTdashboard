@@ -112,14 +112,21 @@
   ok
 }
 
-# Alert rule: start when P >= p_star on n_days consecutive days and start_ok on that day; end when pg0 <= 0.5 on n_end consecutive days.
-# Also returns the current run of days with P >= p_star (for the "possible rise" state of the traffic light).
-.ww_rule <- function(P, pg0, start_ok, p_star = 0.5, n_days = 14L, n_end = 14L) {
-  n <- length(P); active <- start <- run_out <- integer(n); on <- FALSE; run <- runend <- 0L
+# Alert rule: start when n_days days with P >= p_star have been counted, P >= p_star and start_ok on that day; end when pg0 <= 0.5
+# on n_end consecutive days.
+# Local change (dashboard): a day with P < p_star but pg0 > 0.5 (the series is still more likely rising than not) pauses the count,
+# neither adding to it nor resetting it, for at most n_pause days in a row; this keeps a non-detect near the LOD from restarting a
+# rise. The count resets when pg0 <= 0.5 or the pause is longer than n_pause. n_pause = 0 is the original rule (consecutive days).
+# Also returns the current count of days with P >= p_star (held during a pause).
+.ww_rule <- function(P, pg0, start_ok, p_star = 0.5, n_days = 14L, n_end = 14L, n_pause = 7L) {
+  n <- length(P); active <- start <- run_out <- integer(n); on <- FALSE; run <- runend <- held <- 0L
   for (i in seq_len(n)) {
-    ok <- !is.na(P[i]) && P[i] >= p_star; run <- if (ok) run + 1L else 0L
+    ok <- !is.na(P[i]) && P[i] >= p_star
+    if (ok) { run <- run + 1L; held <- 0L }
+    else if (run > 0L && !is.na(pg0[i]) && pg0[i] > 0.5 && held < n_pause) held <- held + 1L
+    else { run <- 0L; held <- 0L }
     ne <- !is.na(pg0[i]) && pg0[i] <= 0.5; runend <- if (ne) runend + 1L else 0L
-    if (!on && run >= n_days && isTRUE(start_ok[i])) { on <- TRUE; start[i] <- 1L; runend <- 0L }
+    if (!on && ok && run >= n_days && isTRUE(start_ok[i])) { on <- TRUE; start[i] <- 1L; runend <- 0L }
     else if (on && runend >= n_end) on <- FALSE
     active[i] <- as.integer(on); run_out[i] <- run
   }

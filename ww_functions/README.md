@@ -91,8 +91,8 @@ La tabla trae, para cada fila:
 
 | Estado | Condición |
 |---|---|
-| Alert (rojo) | Se cumple la regla: P ≥ 0.5 durante 14 días y 3 de las últimas 5 muestras cuantificadas. |
-| Possible rise (naranja) | P ≥ 0.5 hoy, pero aún no se cumplen los 14 días o el requisito de cuantificación. |
+| Alert (rojo) | Se cumple la regla: 14 días contados con P ≥ 0.5 (con pausas, ver abajo), P ≥ 0.5 el día de inicio y 3 de las últimas 5 muestras cuantificadas (`min_quantified`). |
+| Possible rise (naranja) | P ≥ 0.5 hoy, pero aún no se cumplen los 14 días contados o el requisito de cuantificación. |
 | No rise (verde) | P < 0.5. |
 | Insufficient data (gris) | Menos de 61 días de datos, último dato hace más de 14 días, o menos de 3 positivos. |
 
@@ -116,6 +116,8 @@ Los textos y colores se cambian con el argumento `status_labels` (por ejemplo, p
 > - Los grupos, la vida media, la malla (20–80 %) y la regla de estabilidad (mediana entre vidas medias 1, 2 y 3 años cuando difieren más de 10 puntos) se definen en `R/ww_alerts.R` (`ww_calibrate_dashboard()`), no aquí.
 >
 > **Cambio local (2026-12-02): `min_quantified` por patógeno.** `ww_alert_all()` y `ww_calibrate()` reciben `min_quantified_by` (vector nombrado patógeno → mínimo de muestras cuantificadas entre las últimas 5), que sustituye a `min_quantified` solo para esos patógenos. Sin el argumento, el comportamiento es el original. El dashboard lo define en `config$ww_alerts$min_quantified_by_target` (`R/01_config.R`): HMPV_4 e Influenza_B usan 2; el resto, 3.
+>
+> **Cambio local (2026-12-03): pausa en la regla de alerta.** En `.ww_rule()` (`ww_core.R`), un día con P < 0.5 pero con `P_up` > 0.5 (lo más probable sigue siendo que la serie sube) no suma ni reinicia el conteo, hasta `n_pause = 7` días seguidos; así un no detectado cerca del LOD no reinicia una subida. El conteo se reinicia si `P_up` ≤ 0.5 o la pausa pasa de 7 días. La alerta empieza en un día con P ≥ 0.5 y 14 días contados; el final no cambia. `n_pause = 0` es la regla original. La usan las alertas y `ww_calibrate()`, y aplica a las reglas `conservative` y `early`. **La regla con pausa no es la evaluada en el paper**, aunque `current$validated` no lo refleja. Prueba en las 4 plantas del dashboard, con toda la historia: 37 de 191 alertas empiezan antes, 12 alertas nuevas y las alertas fuera de onda pasan de 39 a 46.
 >
 > **Sincronizado con el original (2026-12-02):** `ww_alert.R` y `ww_core.R` se reemplazaron por las versiones de `ww-alert-shiny/R/`, que exponen el cambio en 14 días (`change_pct`, `change_lo`, `change_hi`, `change_below_lod`; `.ww_growth()` devuelve `d_mean` y `d_sd`). `ww_plot.R` conserva el cambio local de `labels` y muestra el cambio en el tooltip, también traducible.
 >

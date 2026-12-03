@@ -1,81 +1,81 @@
 "site_id","target","threshold","source","waves","detected_pct","alerts_outside_per_year","mean_lead_days","criterion_met","calibrated_on"
-"*","C_auris",55,"median of calibrated pathogens (target has 0.0 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","C_auris",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","C_auris",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"*","EV.D68",80,"target (pooled over plants)",5.9,83.9,0.42,43.7,FALSE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","EV.D68",80,"target (no per-plant thresholds; plant has 1.2 waves)",1.2,100,0.5,24.1,NA,2026-12-03
+"*","C_auris",60,"median of calibrated pathogens (target has 0.0 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","C_auris",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","C_auris",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"*","EV.D68",80,"target (pooled over plants)",5.9,83.9,0.72,43.7,FALSE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","EV.D68",80,"target (no per-plant thresholds; plant has 1.2 waves)",1.2,100,1.66,24.1,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","EV.D68",80,"target (no per-plant thresholds; plant has 2.2 waves)",2.2,56.4,0,53.3,NA,2026-12-03
 "Turlock Regional Water Quality Control Facility | CA","EV.D68",80,"target (no per-plant thresholds; plant has 1.3 waves)",1.3,100,0,68.2,NA,2026-12-03
 "Woodland Water Pollution Control Facility | CA","EV.D68",80,"target (no per-plant thresholds; plant has 1.3 waves)",1.3,100,1.28,28,NA,2026-12-03
-"*","HAV",20,"group enteric (target has 2.1 waves or none detected; group has 38.3)",2.1,0,0.25,NA,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","HAV",20,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group enteric",0,NA,0,NA,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","HAV",20,"target (no per-plant thresholds; plant has 0.9 waves); target threshold: group enteric",0.9,0,0.45,NA,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","HAV",20,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: group enteric",0.8,0,0,NA,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","HAV",20,"target (no per-plant thresholds; plant has 0.4 waves); target threshold: group enteric",0.4,0,0.58,NA,NA,2026-12-03
-"*","HAdV_F",35,"target (pooled over plants)",7.9,67.9,2.03,49.1,FALSE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","HAdV_F",35,"target (no per-plant thresholds; plant has 2.6 waves)",2.6,76.7,1.73,61.1,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","HAdV_F",35,"target (no per-plant thresholds; plant has 2.6 waves)",2.6,75.5,1.73,67.9,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","HAdV_F",35,"target (no per-plant thresholds; plant has 0.5 waves)",0.5,0,0.62,NA,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","HAdV_F",35,"target (no per-plant thresholds; plant has 2.3 waves)",2.3,63.3,4.2,8.3,NA,2026-12-03
-"*","HMPV_4",25,"target (pooled over plants)",8,93.2,0.07,74.2,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.0 waves)",2,100,0,105.7,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0,85.3,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.0 waves)",2,86.3,0,56.7,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.3 waves)",2.3,88.3,0.34,48.9,NA,2026-12-03
+"*","HAV",25,"group enteric (target has 2.1 waves or none detected; group has 38.3)",2.1,0,0.25,NA,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","HAV",25,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group enteric",0,NA,0,NA,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","HAV",25,"target (no per-plant thresholds; plant has 0.9 waves); target threshold: group enteric",0.9,0,0.45,NA,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","HAV",25,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: group enteric",0.8,0,0,NA,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","HAV",25,"target (no per-plant thresholds; plant has 0.4 waves); target threshold: group enteric",0.4,0,0.58,NA,NA,2026-12-03
+"*","HAdV_F",40,"target (pooled over plants)",7.9,67.9,2.03,48.3,FALSE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","HAdV_F",40,"target (no per-plant thresholds; plant has 2.6 waves)",2.6,76.7,1.73,61.1,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","HAdV_F",40,"target (no per-plant thresholds; plant has 2.6 waves)",2.6,75.5,1.73,67.2,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","HAdV_F",40,"target (no per-plant thresholds; plant has 0.5 waves)",0.5,0,0.62,NA,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","HAdV_F",40,"target (no per-plant thresholds; plant has 2.3 waves)",2.3,63.3,4.2,6.2,NA,2026-12-03
+"*","HMPV_4",25,"target (pooled over plants)",8,93.2,0.15,80.1,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.0 waves)",2,100,0,106.2,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0.29,85.3,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.0 waves)",2,86.3,0,77.2,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","HMPV_4",25,"target (no per-plant thresholds; plant has 2.3 waves)",2.3,88.3,0.34,53.1,NA,2026-12-03
 "*","InfA_H1",80,"group influenza (target has 2.1 waves or none detected; group has 17.8)",2.1,100,1.79,36.3,NA,2026-12-03
 "City of Davis Wastewater Treatment Plant | CA","InfA_H1",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,1.46,29,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","InfA_H1",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,2.56,47,NA,2026-12-03
 "Turlock Regional Water Quality Control Facility | CA","InfA_H1",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,1.49,30,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","InfA_H1",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,1.62,39,NA,2026-12-03
-"*","InfA_H3",80,"group influenza (target has 3.0 waves or none detected; group has 17.8)",3,100,0,24,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","InfA_H1",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,1.61,39,NA,2026-12-03
+"*","InfA_H3",80,"group influenza (target has 3.0 waves or none detected; group has 17.8)",3,100,0,28.3,NA,2026-12-03
 "City of Davis Wastewater Treatment Plant | CA","InfA_H3",80,"target (no per-plant thresholds; plant has 0.7 waves); target threshold: group influenza",0.7,100,0,26,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","InfA_H3",80,"target (no per-plant thresholds; plant has 0.7 waves); target threshold: group influenza",0.7,100,0,14,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","InfA_H3",80,"target (no per-plant thresholds; plant has 0.7 waves); target threshold: group influenza",0.7,100,0,31,NA,2026-12-03
 "Turlock Regional Water Quality Control Facility | CA","InfA_H3",80,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: group influenza",0.8,100,0,28,NA,2026-12-03
 "Woodland Water Pollution Control Facility | CA","InfA_H3",80,"target (no per-plant thresholds; plant has 0.7 waves); target threshold: group influenza",0.7,100,0,28,NA,2026-12-03
-"*","InfA_H5",80,"group influenza (target has 1.0 waves or none detected; group has 17.8)",1,49.4,0,43,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group influenza",0,NA,0,NA,NA,2026-12-03
+"*","InfA_H5",80,"group influenza (target has 1.0 waves or none detected; group has 17.8)",1,49.4,0.18,51,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group influenza",0,NA,0.72,NA,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,0,0,NA,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,0,43,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,0,51,NA,2026-12-03
 "Woodland Water Pollution Control Facility | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group influenza",0,NA,0,NA,NA,2026-12-03
-"*","Influenza_A",80,"target (pooled over plants)",7.2,100,0.77,46.5,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 2.1 waves)",2.1,100,0,49.6,NA,2026-12-03
+"*","Influenza_A",80,"target (pooled over plants)",7.2,100,0.77,47.5,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 2.1 waves)",2.1,100,0,50.7,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.9 waves)",1.9,100,0.99,59.2,NA,2026-12-03
 "Turlock Regional Water Quality Control Facility | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.6 waves)",1.6,100,1.08,37,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.6 waves)",1.6,100,1.18,37.4,NA,2026-12-03
-"*","Influenza_B",65,"target (pooled over plants) [median of recency 2/1/3 years: 65/80/65]",4.5,91.3,0,28.2,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","Influenza_B",65,"target (no per-plant thresholds; plant has 1.7 waves) [median of recency 2/1/3 years: 65/80/65]",1.7,100,0,25.1,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","Influenza_B",65,"target (no per-plant thresholds; plant has 0.9 waves) [median of recency 2/1/3 years: 65/80/65]",0.9,58.3,0,58,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","Influenza_B",65,"target (no per-plant thresholds; plant has 0.9 waves) [median of recency 2/1/3 years: 65/80/65]",0.9,100,0,14.6,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","Influenza_B",65,"target (no per-plant thresholds; plant has 0.9 waves) [median of recency 2/1/3 years: 65/80/65]",0.9,100,0,29.9,NA,2026-12-03
-"*","MPXV_G2R",55,"median of calibrated pathogens (target has 0.8 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/55]",0.8,0,0.23,NA,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","MPXV_G2R",55,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0.8,0,0.23,NA,NA,2026-12-03
-"*","NDM",55,"median of calibrated pathogens (target has 0.9 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/55]",0.9,0,0,NA,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","NDM",55,"target (no per-plant thresholds; plant has 0.9 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0.9,0,0,NA,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","NDM",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"*","Noro_G2",25,"target (pooled over plants)",12.7,94.6,1.41,55.2,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 4.0 waves)",4,93.7,1.51,38.6,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 2.4 waves)",2.4,100,1.76,99.1,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 3.1 waves)",3.1,86.5,1.17,30,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 3.1 waves)",3.1,100,1.17,63.5,NA,2026-12-03
-"*","Parvo_B19",55,"median of calibrated pathogens (target has 0.0 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/55]",0,NA,0.83,NA,NA,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","Parvo_B19",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,1.63,NA,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","Parvo_B19",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,1.63,NA,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","Parvo_B19",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","Parvo_B19",55,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0,NA,0,NA,NA,2026-12-03
-"*","RSV",80,"target (pooled over plants) [median of recency 2/1/3 years: 80/80/55]",7.1,91.4,0,46.9,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","RSV",80,"target (no per-plant thresholds; plant has 1.9 waves) [median of recency 2/1/3 years: 80/80/55]",1.9,100,0,43.7,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","RSV",80,"target (no per-plant thresholds; plant has 1.9 waves) [median of recency 2/1/3 years: 80/80/55]",1.9,67.6,0,41,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","RSV",80,"target (no per-plant thresholds; plant has 1.7 waves) [median of recency 2/1/3 years: 80/80/55]",1.7,100,0,45.2,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","RSV",80,"target (no per-plant thresholds; plant has 1.7 waves) [median of recency 2/1/3 years: 80/80/55]",1.7,100,0,56.7,NA,2026-12-03
-"*","Rotavirus",60,"target (pooled over plants)",9.6,100,0.34,45.6,TRUE,2026-12-03
+"Woodland Water Pollution Control Facility | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.6 waves)",1.6,100,1.18,40.3,NA,2026-12-03
+"*","Influenza_B",75,"target (pooled over plants)",4.5,91.3,0,25.3,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0,25.1,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 0.9 waves)",0.9,58.3,0,54,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 0.9 waves)",0.9,100,0,16.7,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 0.9 waves)",0.9,100,0,17.5,NA,2026-12-03
+"*","MPXV_G2R",60,"median of calibrated pathogens (target has 0.8 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/60]",0.8,0,0.23,NA,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","MPXV_G2R",60,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0.8,0,0.23,NA,NA,2026-12-03
+"*","NDM",60,"median of calibrated pathogens (target has 0.9 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/60]",0.9,0,0,NA,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","NDM",60,"target (no per-plant thresholds; plant has 0.9 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0.9,0,0,NA,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","NDM",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"*","Noro_G2",25,"target (pooled over plants)",12.7,98,1.45,55.4,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 4.0 waves)",4,93.7,1.51,44,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 2.4 waves)",2.4,100,1.76,99.8,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 3.1 waves)",3.1,100,0.7,26.3,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","Noro_G2",25,"target (no per-plant thresholds; plant has 3.1 waves)",3.1,100,1.89,64.4,NA,2026-12-03
+"*","Parvo_B19",60,"median of calibrated pathogens (target has 0.0 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/60]",0,NA,0.83,NA,NA,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","Parvo_B19",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,1.62,NA,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","Parvo_B19",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,1.63,NA,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","Parvo_B19",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","Parvo_B19",60,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0,NA,0,NA,NA,2026-12-03
+"*","RSV",80,"target (pooled over plants) [median of recency 2/1/3 years: 80/80/60]",7.1,91.4,0,50,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","RSV",80,"target (no per-plant thresholds; plant has 1.9 waves) [median of recency 2/1/3 years: 80/80/60]",1.9,100,0,46.3,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","RSV",80,"target (no per-plant thresholds; plant has 1.9 waves) [median of recency 2/1/3 years: 80/80/60]",1.9,67.6,0,41,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","RSV",80,"target (no per-plant thresholds; plant has 1.7 waves) [median of recency 2/1/3 years: 80/80/60]",1.7,100,0,49.4,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","RSV",80,"target (no per-plant thresholds; plant has 1.7 waves) [median of recency 2/1/3 years: 80/80/60]",1.7,100,0,61.7,NA,2026-12-03
+"*","Rotavirus",60,"target (pooled over plants)",9.6,100,0.34,45.7,TRUE,2026-12-03
 "City of Davis Wastewater Treatment Plant | CA","Rotavirus",60,"target (no per-plant thresholds; plant has 2.5 waves)",2.5,100,0,27.3,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","Rotavirus",60,"target (no per-plant thresholds; plant has 2.5 waves)",2.5,100,0,52.9,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","Rotavirus",60,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0,83.7,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","Rotavirus",60,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0,84.2,NA,2026-12-03
 "Woodland Water Pollution Control Facility | CA","Rotavirus",60,"target (no per-plant thresholds; plant has 2.9 waves)",2.9,100,1.5,32,NA,2026-12-03
-"*","SC2_N",20,"target (pooled over plants)",14.4,85.5,1.13,53.7,FALSE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","SC2_N",20,"target (no per-plant thresholds; plant has 4.2 waves)",4.2,82.9,1.19,65.8,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","SC2_N",20,"target (no per-plant thresholds; plant has 4.1 waves)",4.1,67.1,0.51,73.9,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","SC2_N",20,"target (no per-plant thresholds; plant has 2.7 waves)",2.7,100,0.55,43.1,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","SC2_N",20,"target (no per-plant thresholds; plant has 3.3 waves)",3.3,100,2.45,32.4,NA,2026-12-03
-"*","MeV",55,"median of calibrated pathogens (target has 0.8 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/55]",0.8,0,1.63,NA,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","MeV",55,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/55]",0.8,0,1.63,NA,NA,2026-12-03
+"*","SC2_N",25,"target (pooled over plants)",14.4,90.6,1.11,51.2,TRUE,2026-12-03
+"City of Davis Wastewater Treatment Plant | CA","SC2_N",25,"target (no per-plant thresholds; plant has 4.2 waves)",4.2,100,1.12,55.3,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","SC2_N",25,"target (no per-plant thresholds; plant has 4.1 waves)",4.1,67.1,0.51,75.6,NA,2026-12-03
+"Turlock Regional Water Quality Control Facility | CA","SC2_N",25,"target (no per-plant thresholds; plant has 2.7 waves)",2.7,100,0.55,44.7,NA,2026-12-03
+"Woodland Water Pollution Control Facility | CA","SC2_N",25,"target (no per-plant thresholds; plant has 3.3 waves)",3.3,100,2.45,30.7,NA,2026-12-03
+"*","MeV",60,"median of calibrated pathogens (target has 0.8 waves or none detected; its group has too few) [median of recency 2/1/3 years: 60/45/60]",0.8,0,1.63,NA,NA,2026-12-03
+"Merced Wastewater Treatment Plant | CA","MeV",60,"target (no per-plant thresholds; plant has 0.8 waves); target threshold: median of calibrated pathogens [median of recency 2/1/3 years: 60/45/60]",0.8,0,1.63,NA,NA,2026-12-03
