@@ -56,7 +56,8 @@ wval_result <- function(status, value = NA_real_, category = NA_character_, week
     wval_unit = unit)
 }
 
-calculate_site_wval <- function(samples, city, pathogen, end_date, config) {
+# data_end: latest date of the whole dataset; a location too far behind it gets NA (same limit as Level).
+calculate_site_wval <- function(samples, city, pathogen, end_date, config, data_end = end_date) {
   group <- unname(config$wval$pathogens[pathogen])
   if (is.na(group)) return(wval_result("wval_not_applicable"))
   completed_week <- as.Date(end_date) - ((as.integer(format(as.Date(end_date), "%w")) + 1L) %% 7L)
@@ -69,6 +70,7 @@ calculate_site_wval <- function(samples, city, pathogen, end_date, config) {
     !is.na(samples$city) & samples$city == city & samples$pathogen %in% pathogen, , drop = FALSE]
   if (!nrow(x)) return(fail("wval_missing_inputs"))
   x <- unique(x)
+  if (as.numeric(as.Date(data_end) - max(x$date)) > config$wlevel$max_lag_days) return(fail("wval_old_sample"))
   available_weeks <- wval_week_end(x$date)
   available_weeks <- available_weeks[available_weeks <= completed_week]
   if (isTRUE(config$wval$latest_available_week) && length(available_weeks)) week_end <- max(available_weeks)
@@ -141,7 +143,7 @@ calculate_site_wval <- function(samples, city, pathogen, end_date, config) {
   result
 }
 
-add_wval_metrics <- function(metrics, samples, end_date, config, city_metrics = NULL) {
+add_wval_metrics <- function(metrics, samples, end_date, config, city_metrics = NULL, data_end = end_date) {
   metrics$wval <- rep(NA_character_, nrow(metrics))
   metrics$wval_value <- rep(NA_real_, nrow(metrics))
   metrics$wval_status <- rep(NA_character_, nrow(metrics))
@@ -150,7 +152,7 @@ add_wval_metrics <- function(metrics, samples, end_date, config, city_metrics = 
   for (i in seq_len(nrow(metrics))) {
     pathogen <- metrics$pathogen[i]
     if (is.null(city_metrics)) {
-      result <- calculate_site_wval(samples, metrics$location[i], pathogen, end_date, config)
+      result <- calculate_site_wval(samples, metrics$location[i], pathogen, end_date, config, data_end)
     } else {
       cities <- config$counties[[metrics$location[i]]]
       x <- city_metrics[city_metrics$pathogen == pathogen, , drop = FALSE]

@@ -13,7 +13,8 @@ mod_city_update_ui <- function(id) {
       shiny::actionButton(ns("gastrointestinal"), label = "", class = "btn-default"),
       shiny::actionButton(ns("clear"), label = "", class = "btn-default")),
     shiny::div(class = "pathogen-selector",
-      shiny::checkboxGroupInput(ns("pathogens"), label = NULL, choices = character())),
+      shiny::checkboxGroupInput(ns("pathogens"), label = NULL,
+        choices = pathogen_choices(app_config(), "en"), selected = app_config()$selected)),
     shiny::h3(shiny::textOutput(ns("pc_title"))), gt::gt_output(ns("pc_table")),
     shiny::h3(shiny::textOutput(ns("trend_title"))), gt::gt_output(ns("trend_table")),
     shiny::h3(shiny::textOutput(ns("comparison_title"))), gt::gt_output(ns("comparison_table")),
@@ -30,13 +31,11 @@ mod_city_update_server <- function(id, model, lang, config) {
     output$trend_title <- shiny::renderText(tr("trend_level", lang()))
     output$comparison_title <- shiny::renderText(tr("level_comparison", lang()))
     output$legend <- shiny::renderUI(table_legend_ui(lang(), config))
-    initialized <- shiny::reactiveVal(FALSE)
     shiny::observe({
       shiny::updateCheckboxInput(session, "include_modesto", label = tr("include_modesto", lang()))
       labels <- pathogen_choices(config, lang())
-      # NULL means "cleared by the user" after the first run, not "uninitialized".
-      selected <- if (shiny::isolate(initialized())) shiny::isolate(input$pathogens) else config$selected
-      shiny::isolate(initialized(TRUE))
+      # Keep the current selection when the language changes (NULL = cleared by the user).
+      selected <- shiny::isolate(input$pathogens)
       shiny::updateCheckboxGroupInput(session, "pathogens",
         label = NULL, choices = labels,
         selected = intersect(selected, unname(labels)))
@@ -65,18 +64,18 @@ mod_city_update_server <- function(id, model, lang, config) {
       build_metric_table(value$city_metrics, selected,
         table_locations(), c("pc", "level"), config, lang(), "pc_level",
         show_latest_sample = TRUE)
-    })
+    }) |> shiny::bindCache("city_pc", model()$city_metrics, input$pathogens, table_locations(), lang())
     output$trend_table <- gt::render_gt({
       value <- model()
       selected <- if (is.null(input$pathogens)) character() else input$pathogens
       build_metric_table(value$city_metrics, selected,
         table_locations(), c("trend", "level"), config, lang(), "trend_level")
-    })
+    }) |> shiny::bindCache("city_trend", model()$city_metrics, input$pathogens, table_locations(), lang())
     output$comparison_table <- gt::render_gt({
       value <- model()
       selected <- if (is.null(input$pathogens)) character() else input$pathogens
       build_metric_table(value$city_metrics, selected, table_locations(),
         c("level", "wlevel", "wval"), config, lang(), "level_comparison")
-    })
+    }) |> shiny::bindCache("city_comparison", model()$city_metrics, input$pathogens, table_locations(), lang())
   })
 }

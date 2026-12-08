@@ -15,7 +15,7 @@ app_ui <- function(app) {
             shiny::radioButtons("language", label = NULL,
               choices = c("EN" = "en", "ES" = "es"), selected = "en", inline = TRUE)),
           shiny::actionButton("refresh_data", label = NULL, icon = shiny::icon("refresh"),
-            class = "btn btn-default refresh-data-button", title = "Update data")
+            class = "btn btn-default refresh-data-button")
           )
         )
       ),
@@ -67,9 +67,6 @@ app_ui <- function(app) {
         .language-menu { display: flex !important; align-items: center; justify-content: center;
           flex-wrap: wrap; grid-column: 2; grid-row: 1; float: none !important;
           gap: 12px; height: auto; padding: 10px 16px; color: #004976; }
-        .header-org-logo { display: block; max-height: 48px; width: auto; max-width: 155px; }
-        .uc-merced-logo { max-width: 92px; }
-        .uc-davis-logo { max-width: 155px; }
         .sophia { max-width: 50px; }
         .sophia { filter: brightness(0) saturate(100%) invert(20%) sepia(54%) saturate(1000%)
           hue-rotate(160deg) brightness(91%) contrast(105%); }
@@ -103,8 +100,6 @@ app_ui <- function(app) {
         section.content, .content { display: block !important; visibility: visible !important;
           min-height: 60vh; padding: 20px 22px 40px; color: #17324a; }
         .tab-content > .tab-pane.active { display: block !important; visibility: visible !important; }
-        .data-status { margin: 0 0 18px; padding: 11px 16px; border: 0; border-radius: 6px;
-          box-shadow: 0 2px 8px rgba(23,55,78,.08); }
         #shiny-notification-startup-update-notice,
         .shiny-notification:has(.startup-update-message) {
           position: fixed; top: 18px; left: 50%; width: min(680px, calc(100vw - 32px));
@@ -219,9 +214,6 @@ app_ui <- function(app) {
           .main-header .navbar-custom-menu > .navbar-nav { grid-template-columns: minmax(0, 1fr);
             grid-template-rows: auto auto; }
           .language-menu { grid-column: 1; grid-row: 2; gap: 8px; padding: 7px 10px; }
-          .header-org-logo { max-width: 115px; max-height: 35px; }
-          .uc-merced-logo { max-width: 72px; }
-          .uc-davis-logo { max-width: 115px; }
           .sophia { max-width: 88px; }
           .partner-logo-footer { gap: 18px; padding: 14px 10px; }
           .partner-logo-footer img { max-width: 140px; max-height: 42px; }

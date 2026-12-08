@@ -14,8 +14,7 @@ method_text <- function(lang, config = app_config()) {
     sea_lab = seasonal, pc_cri = gate,
     na_14 = tr("method_na_14", lang),
     city_des_1 = tr("preprocessing_reference", lang), county_des_1 = county, data = data_text,
-    equation = "$$\\bar{x}_{t}=\\frac{\\sum_i x_{i,t}\\,pop_i}{\\sum_i pop_i}$$",
-    rsi = tr("method_rsi", lang), slope_pc = tr("method_slope_pc", lang))
+    equation = "$$\\bar{x}_{t}=\\frac{\\sum_i x_{i,t}\\,pop_i}{\\sum_i pop_i}$$")
 }
 wlevel_method_text <- function(lang, config) {
   c(
@@ -112,9 +111,10 @@ reference_week_number <- function(date = Sys.Date(), reference_date = as.Date("2
   as.integer(floor(reference_week + as.numeric(date - reference_date) / 7))
 }
 
-report_period_lines <- function(report_end, lang, today = Sys.Date()) {
+report_period_lines <- function(report_end, lang) {
   report_end <- as.Date(report_end)
-  last_week <- reference_week_number(today)
+  # Week numbers and dates both come from the end of the report, so they always agree.
+  last_week <- reference_week_number(report_end)
   if (length(report_end) != 1L || is.na(report_end) || is.na(last_week)) return(character())
   week_ranges <- matrix(c(last_week - 3L, last_week - 2L,
     last_week - 1L, last_week), ncol = 2L, byrow = TRUE)
@@ -125,22 +125,9 @@ report_period_lines <- function(report_end, lang, today = Sys.Date()) {
     format(as.Date(date_ranges[, 2L], origin = "1970-01-01"), "%m/%d"))
 }
 
-report_period_ui <- function(report_end, lang, today = Sys.Date()) {
-  lines <- report_period_lines(report_end, lang, today)
+report_period_ui <- function(report_end, lang) {
+  lines <- report_period_lines(report_end, lang)
   shiny::tagList(lapply(lines, shiny::tags$div))
-}
-
-trim_fun <- function(x) {
-  x <- sort(x[is.finite(x)])
-  if (length(x) > 2L) x <- x[-c(1L, length(x))]
-  finite_mean(x)
-}
-
-replace_min <- function(x) {
-  if (sum(x > 0, na.rm = TRUE) > 10L) {
-    x[which(x == 0)] <- min(x[x > 0 & is.finite(x)]) / 2
-  }
-  x
 }
 
 reporting_end <- function(data, today = Sys.Date()) {
@@ -524,7 +511,7 @@ build_app_model <- function(data, config, today = Sys.Date(), trend_test = mk_te
   county_metrics <- calculate_metrics(county_data, names(config$counties), config, analysis_end,
     county = TRUE, trend_test = trend_test, pc_end_date = report_end)
   county_metrics <- apply_county_rules(county_metrics, city_metrics, config)
-  city_metrics <- add_wval_metrics(city_metrics, wval_samples, as.Date(today), config)
+  city_metrics <- add_wval_metrics(city_metrics, wval_samples, as.Date(today), config, data_end = analysis_end)
   county_metrics <- add_wval_metrics(county_metrics, wval_samples, as.Date(today), config, city_metrics)
   list(data = data, report_end = report_end, analysis_end = analysis_end, city_metrics = city_metrics,
     county_metrics = county_metrics)
@@ -567,5 +554,3 @@ fluA_plot <- function(data, city, start_date, end_date, lang) {
       x = tr("sample_date", lang), y = tr("concentration", lang), color = tr("series", lang)) +
     ggplot2::theme_minimal()
 }
-
-

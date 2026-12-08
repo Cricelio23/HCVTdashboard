@@ -60,7 +60,8 @@ app_server <- function(input, output, session, app) {
       state$updated_at <- refreshed$updated_at
       state$source <- refreshed$source
       state$refresh_error <- refreshed$refresh_error
-      return(if (is.null(refreshed$refresh_error)) "success" else "cache_failed")
+      if (!is.null(refreshed$refresh_error)) return("cache_failed")
+      return(if (is.null(refreshed$cdph_error)) "success" else "modesto_failed")
     }
 
     state$refresh_error <- if (!is.null(refreshed$refresh_error)) refreshed$refresh_error else refreshed$error
@@ -76,6 +77,8 @@ app_server <- function(input, output, session, app) {
 
   # Returns a promise that resolves to the refresh status string.
   refresh_shared_data <- function(force = FALSE) {
+    # The cache and snapshot modes never download on their own (only with the button).
+    if (!force && cfg$data_mode %in% c("cache", "snapshot")) return(promises::promise_resolve("not_due"))
     now <- Sys.time()
     today <- as.Date(now, tz = cfg$data_refresh$timezone)
     last_daily_check <- shiny::isolate(state$last_daily_check)
@@ -171,6 +174,8 @@ app_server <- function(input, output, session, app) {
       shiny::removeNotification("data-refresh")
       if (identical(result, "success")) {
         shiny::showNotification(tr("update_success", lang()), type = "message")
+      } else if (identical(result, "modesto_failed")) {
+        shiny::showNotification(tr("update_modesto_failed", lang()), type = "warning", duration = 10)
       } else if (identical(result, "cache_failed")) {
         shiny::showNotification(tr("update_success_cache_failed", lang()), type = "warning")
       } else if (identical(result, "cached")) {

@@ -26,8 +26,6 @@ res$summary                     # una fila por planta y patógeno: semáforo del
 ww_plot(res$results[[1]])       # figura de una serie (plotly)
 ```
 
-`example_app.R` es una app Shiny mínima con la tabla del semáforo y la figura: `shiny::runApp("example_app.R")`.
-
 ## Funciones
 
 | Archivo | Función | Qué hace |
@@ -72,6 +70,8 @@ Una lista con cinco partes:
 
 ## Calibración que hace `ww_calibrate()`
 
+Aquí se describen los valores por defecto de la función. **El dashboard usa otros** (ver "Cambio local (2026-12-08)" al final).
+
 Elige, entre 25, 30, 40, 50 y 62% en 14 días, el umbral **más alto** que todavía detecta al menos el 90% de las ondas pasadas.
 
 - **Ondas pasadas:** máximos del nivel suavizado al menos 0.3 log10 sobre el valle previo, con el pico sobre el LOD.
@@ -113,7 +113,7 @@ Los textos y colores se cambian con el argumento `status_labels` (por ejemplo, p
 > **Cambio local en `ww_calibrate()` (2026-12-02):** se agregaron tres argumentos opcionales, sin ellos la función se comporta como la original.
 > - `half_life` (años): pondera cada onda y cada día por antigüedad (`0.5^(edad/half_life)`); ondas, detecciones, alertas fuera de onda y años de datos se cuentan con esos pesos.
 > - `groups` (lista nombrada de patógenos) y `min_waves_target`: un patógeno hereda el umbral de su grupo, calculado con las ondas sumadas del grupo. Un nivel (planta, patógeno, grupo) usa su propio umbral solo si tiene al menos `min_waves_*` ondas efectivas y detecta al menos una; si no, hereda del nivel superior. Si el grupo tampoco sirve, usa la mediana de los patógenos calibrados que cumplieron el criterio de detección (ajustada a la malla; `default_threshold` solo si no hay ninguno).
-> - Los grupos, la vida media, la malla (20–80 %) y la regla de estabilidad (mediana entre vidas medias 1, 2 y 3 años cuando difieren más de 10 puntos) se definen en `R/ww_alerts.R` (`ww_calibrate_dashboard()`), no aquí.
+> - Los grupos, la vida media, la malla y la regla de estabilidad (mediana entre vidas medias 1, 2 y 3 años cuando difieren más de 10 puntos) se definen en `R/ww_alerts.R` (`ww_calibrate_dashboard()`), no aquí.
 >
 > **Cambio local (2026-12-02): `min_quantified` por patógeno.** `ww_alert_all()` y `ww_calibrate()` reciben `min_quantified_by` (vector nombrado patógeno → mínimo de muestras cuantificadas entre las últimas 5), que sustituye a `min_quantified` solo para esos patógenos. Sin el argumento, el comportamiento es el original. El dashboard lo define en `config$ww_alerts$min_quantified_by_target` (`R/01_config.R`): HMPV_4 e Influenza_B usan 2; el resto, 3.
 >

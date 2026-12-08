@@ -16,7 +16,8 @@ app_config <- function() {
     # Every analytical value now comes from an unnormalized concentration.
     concentration_basis = "unnormalized_v1",
     source_columns = stats::setNames(sub("_norm_PMMoV$", "_gc_g_dry_weight", names(pathogens)), names(pathogens)),
-    cities = c("Merced", "Los Banos", "Modesto", "Turlock", "Davis", "Esparto", "Winters", "Woodland"),#, "Sacramento"
+    # Only the cities shown are processed.
+    cities = c("Merced", "Modesto", "Turlock", "Davis", "Woodland"),#, "Sacramento"
     reporting_cities = c("Merced", "Modesto", "Turlock", "Davis", "Woodland"),#, "Sacramento"
     counties = list(Yolo = c("Davis", "Woodland")),
     summary_counties = list(Merced = "Merced", Stanislaus = c("Modesto", "Turlock"), Yolo = c("Davis", "Woodland")),
@@ -35,7 +36,7 @@ app_config <- function() {
     trend_days = 14L, recent_days = 14L, min_positive = 3L, moving_days = 7L,
     data_refresh = list(timezone = "America/Los_Angeles"),
     city_pathogen = list(default_city = "Merced", default_pathogen = "SC2_N_norm_PMMoV",
-      default_window = 365L, raw_cap_prob = .95,
+      default_window = 730L, raw_cap_prob = .95,
       windows = c(month1 = 30L, months6 = 183L, year1 = 365L, years2 = 730L, all_history = 0L)),
     # Growth alerts (ww_functions/). Thresholds are calibrated once with
     # tools/calibrate_ww.R and kept fixed in the CSV below.
@@ -43,9 +44,9 @@ app_config <- function() {
     # Remove it from exclude_cities once its data are current and in comparable units.
     ww_alerts = list(exclude_cities = "Modesto", state = "CA",
       thresholds_file = "config/ww_thresholds.csv", default_threshold = 62,
-      # Growth alerts show the most recent `history_years` and are fitted on them plus `warmup_days` of earlier data
-      # (the model gives no estimate for its first 61 days). NULL history_years = all of it.
-      history_years = 2, warmup_days = 91L,
+      # Growth alerts are fitted on all the data, so an alert already running where the figure starts is detected.
+      # `history_years` only limits what is shown (NULL = all of it).
+      history_years = 2,
       # An alert may start only if at least this many of the last 5 samples were quantified. Seasonal pathogens
       # with many non-detects at low levels use 2 (sensitivity analysis: earlier onset, no summer alerts).
       min_quantified = 3L,

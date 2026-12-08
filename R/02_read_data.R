@@ -53,7 +53,25 @@ download_cdph <- function(config) {
   result
 }
 
-download_data <- function(config) {
+# Modesto rows of the previous data, in the shape of download_cdph() (used when CDPH is unavailable).
+previous_modesto <- function(previous, config) {
+  if (!is.data.frame(previous)) return(NULL)
+  x <- previous[previous$City %in% "Modesto", , drop = FALSE]
+  raw <- intersect(paste0(names(config$pathogens), "_raw"), names(x))
+  if (!length(raw)) return(NULL)
+  x <- x[rowSums(!is.na(x[raw])) > 0L, , drop = FALSE]
+  if (!nrow(x)) return(NULL)
+  result <- x[c("Collection_Date", "City", "Site_Name", "Population_Served")]
+  for (pathogen in names(config$pathogens)) {
+    column <- paste0(pathogen, "_raw")
+    result[[pathogen]] <- if (column %in% names(x)) x[[column]] else NA_real_
+  }
+  samples <- attr(previous, "wval_samples")
+  attr(result, "wval_samples") <- if (is.data.frame(samples)) samples[samples$city %in% "Modesto", , drop = FALSE]
+  result
+}
+
+download_data <- function(config, previous = NULL) {
   request <- httr2::req_timeout(httr2::request(config$scan_url), 220)
   request <- httr2::req_retry(request, max_tries = 2L)
   csv <- httr2::resp_body_string(httr2::req_perform(request))
@@ -88,10 +106,20 @@ download_data <- function(config) {
     scan[[paste0(pathogen, "_wells")]] <- if (wells_source %in% names(scan)) as_number(scan[[wells_source]]) else NA_real_
   }
   scan <- scan[, c(required, names(config$pathogens), wells_columns), drop = FALSE]
-  modesto <- download_cdph(config)
-  modesto[wells_columns] <- NA_real_
-  result <- rbind(scan, modesto[, names(scan), drop = FALSE])
+  # A CDPH failure must not stop the update of the other cities.
+  cdph_error <- NULL
+  modesto <- tryCatch(download_cdph(config), error = function(e) {
+    cdph_error <<- conditionMessage(e)
+    message("CDPH unavailable; keeping the previous Modesto data: ", cdph_error)
+    previous_modesto(previous, config)
+  })
+  result <- scan
+  if (!is.null(modesto)) {
+    modesto[wells_columns] <- NA_real_
+    result <- rbind(scan, modesto[, names(scan), drop = FALSE])
+  }
   attr(result, "wval_samples") <- rbind(wval_scan, attr(modesto, "wval_samples"))
+  attr(result, "cdph_error") <- cdph_error
   result
 }
 
@@ -288,7 +316,7 @@ load_app_data <- function(config, force_refresh = FALSE) {
   should_download <- force_refresh || config$data_mode != "snapshot"
   download_error <- NULL
   if (should_download) {
-    raw_live <- tryCatch(download_data(config), error = function(e) {
+    raw_live <- tryCatch(download_data(config, previous = cached$data), error = function(e) {
       download_error <<- conditionMessage(e)
       NULL
     })
@@ -300,7 +328,7 @@ load_app_data <- function(config, force_refresh = FALSE) {
       updated_at <- Sys.time()
       saved <- write_data_cache(live, updated_at, config)
       if (!saved) download_error <- "Download succeeded, but the cache could not be saved."
-      return(list(data = live, source = "live", updated_at = updated_at,
+      return(list(data = live, source = "live", updated_at = updated_at, cdph_error = attr(raw_live, "cdph_error"),
         refresh_error = if (saved) NULL else download_error))
     }
     if (!is.null(cached)) {
@@ -337,7 +365,7 @@ read_all_data <- function(config = app_config(), force_refresh = FALSE) {
       if (length(x)) max(x) else as.Date(NA)
     }
     list(data = loaded$data, model = model, source = loaded$source, error = NULL,
-      updated_at = loaded$updated_at, refresh_error = loaded$refresh_error,
+      updated_at = loaded$updated_at, refresh_error = loaded$refresh_error, cdph_error = loaded$cdph_error,
       i18n = translations,
       params = list(report_end = model$report_end,
         compiled_on = Sys.Date(),

@@ -237,7 +237,7 @@ mod_city_pathogen_ui <- function(id) {
         shiny::radioButtons(ns("window"), label = NULL,
           choices = stats::setNames(c(30L, 183L, 365L, 730L, 0L),
             tr(c("month1", "months6", "year1", "years2", "all_history"), "en")),
-          selected = 730L, inline = TRUE))),
+          selected = app_config()$city_pathogen$default_window, inline = TRUE))),
     # Work in progress: hidden by default; the analysis is only calculated after the button is used.
     shiny::div(class = "ww-alert-toggle",
       shiny::actionButton(ns("toggle_alerts"), label = tr("alert_toggle_show", "en"), class = "btn-default")),

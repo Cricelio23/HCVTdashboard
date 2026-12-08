@@ -134,36 +134,3 @@ calculate_wlevel <- function(series, pathogen, end_date, config) {
   if (!length(latest)) return(NA_character_)
   wlevel_classify(utils::tail(latest, 1L), cuts)
 }
-
-# Compatibility entry points use explicit configuration, never global variables.
-percentiles <- function(data, city, virus, n_rem = NULL, config = app_config(), as_of_date = NULL) {
-  pathogen <- sub("_10$", "", virus)
-  if (is.null(as_of_date)) {
-    dates <- data$Collection_Date[!is.na(data$City) & data$City == city & !is.na(data$Collection_Date)]
-    if (!length(dates)) return(rep(NA_real_, 4L))
-    as_of_date <- max(as.Date(dates))
-  }
-  if (!is.null(n_rem)) config$wlevel$exclude_days <- n_rem
-  series <- metric_series(data, city, pathogen, as_of_date)
-  wlevel_reference(series, pathogen, as_of_date, config)
-}
-
-activity_level <- function(data, city, virus, county = FALSE, config = app_config(), as_of_date = NULL) {
-  pathogen <- sub("_10$", "", virus)
-  if (is.null(as_of_date)) {
-    dates <- data$Collection_Date[!is.na(data$City) & data$City == city & !is.na(data$Collection_Date)]
-    if (!length(dates)) return(NA_character_)
-    as_of_date <- max(as.Date(dates))
-  }
-  calculate_wlevel(metric_series(data, city, pathogen, as_of_date, county), pathogen, as_of_date, config)
-}
-
-class_level_county <- function(data, city_name, virus, county = FALSE, config = app_config(), as_of_date = NULL) {
-  levels <- matrix(NA_character_, length(virus), length(city_name), dimnames = list(unname(virus), city_name))
-  for (j in seq_along(city_name)) {
-    for (i in seq_along(virus)) {
-      levels[i, j] <- activity_level(data, city_name[j], unname(virus[i]), county, config, as_of_date)
-    }
-  }
-  levels
-}

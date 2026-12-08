@@ -13,7 +13,9 @@ summary_narrative <- function(metrics, cities, config, lang) {
       arrow <- if (row$pc > 0) "↑" else if (row$pc < 0) "↓" else "→"
       change <- shiny::tags$span(class = paste("summary-change",
         if (row$pc > 0) "up" else if (row$pc < 0) "down" else "flat"),
-        paste0(format(abs(row$pc), trim = TRUE, nsmall = 1), "% ", arrow))
+        # Very large rises use the same wording as the tables.
+        paste(if (row$pc > 500) tr("sharply", lang) else
+          paste0(format(abs(row$pc), trim = TRUE, nsmall = 1), "%"), arrow))
       sentence <- sprintf(tr("summary_numeric", lang), city, pathogen,
         tr(direction, lang), "@@CHANGE@@")
       parts <- strsplit(sentence, "@@CHANGE@@", fixed = TRUE)[[1]]
