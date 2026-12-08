@@ -143,14 +143,16 @@ ww_pathogen_groups <- function() list(
   sporadic = c("MeV", "MPXV_G2R", "NDM", "C_auris", "Parvo_B19"))
 
 # Calibration: run once (tools/calibrate_ww.R), never during an update.
-# Rules: (1) recency weights (half-life `half_life` years); (2) there are no per-plant thresholds (`min_waves_plant = Inf`:
-# every plant uses its pathogen's; a finite value lets a plant with that many effective waves have its own), and a
-# pathogen with fewer than `min_waves_target` effective waves inherits its group's; (3) if the
+# Rules: (1) a past wave is a rise of at least `min_rise` log10 (0.4: about 2.5 times the previous trough); candidate thresholds
+# are `grid`; waves are weighted by recency (half-life `half_life` years); (2) a plant gets its own threshold with at least
+# `min_real_waves_plant` waves (unweighted), `min_waves_plant` effective (weighted) waves and one detected; otherwise it uses
+# its pathogen's, and a pathogen with fewer than `min_waves_target` effective waves inherits its group's; (3) if the
 # threshold changes by more than `stability_range` points across the recency half-lives (`half_life` and
 # `stability_half_lives`), the median of those calibrations is used.
 ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(config), years = NULL,
-    min_waves_plant = Inf, min_waves_target = 4L, half_life = 2, stability_half_lives = c(1, 3),
-    stability_range = 10, grid = seq(20, 80, by = 5), groups = ww_pathogen_groups()) {
+    min_waves_plant = 1L, min_waves_target = 4L, half_life = 2, stability_half_lives = c(1, 3),
+    stability_range = 10, grid = seq(20, 75, by = 5), groups = ww_pathogen_groups(),
+    min_real_waves_plant = 3L, min_rise = 0.4) {
   scan <- ww_alert_scan(data, config, years = NULL)   # calibration uses the whole history (recency-weighted)
   # `years` optionally drops everything older than that many years (hard window).
   if (!is.null(years) && is.finite(years)) {
@@ -161,10 +163,10 @@ ww_calibrate_dashboard <- function(data, config, path = ww_thresholds_path(confi
   run <- function(h) ww_env$ww_calibrate(scan, targets, grid = grid, min_waves_plant = min_waves_plant,
     min_waves_target = min_waves_target, groups = groups, half_life = h,
     default_threshold = config$ww_alerts$default_threshold, min_quantified = config$ww_alerts$min_quantified,
-    min_quantified_by = config$ww_alerts$min_quantified_by_target)
+    min_quantified_by = config$ww_alerts$min_quantified_by_target, min_rise = min_rise,
+    min_real_waves_plant = min_real_waves_plant)
   main <- run(half_life)
   thr <- main$thresholds
-  thr$source <- sub("plant has ([0-9.]+) waves < Inf or none detected", "no per-plant thresholds; plant has \\1 waves", thr$source)
   if (length(stability_half_lives)) {
     key <- function(x) paste(x$site_id, x$target)
     others <- lapply(stability_half_lives, function(h) run(h)$thresholds)

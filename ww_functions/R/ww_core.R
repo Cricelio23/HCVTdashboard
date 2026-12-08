@@ -118,7 +118,7 @@
 # neither adding to it nor resetting it, for at most n_pause days in a row; this keeps a non-detect near the LOD from restarting a
 # rise. The count resets when pg0 <= 0.5 or the pause is longer than n_pause. n_pause = 0 is the original rule (consecutive days).
 # Also returns the current count of days with P >= p_star (held during a pause).
-.ww_rule <- function(P, pg0, start_ok, p_star = 0.5, n_days = 14L, n_end = 14L, n_pause = 7L) {
+.ww_rule <- function(P, pg0, start_ok, p_star = 0.5, n_days = 14L, n_end = 14L, n_pause = 3L) {
   n <- length(P); active <- start <- run_out <- integer(n); on <- FALSE; run <- runend <- held <- 0L
   for (i in seq_len(n)) {
     ok <- !is.na(P[i]) && P[i] >= p_star

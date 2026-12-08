@@ -16,9 +16,10 @@ suppressPackageStartupMessages({
   library(promises)
 })
 
-# Background process for data downloads so a slow refresh never blocks sessions.
+# Background process for data downloads and growth alerts so slow work never blocks sessions.
+# I(1L): with a plain 1, future evaluates in this same process (sequentially) and the app freezes.
 # Falls back to sequential evaluation if the host cannot start workers.
-tryCatch(future::plan(future::multisession, workers = 1L),
+tryCatch(future::plan(future::multisession, workers = I(1L)),
   error = function(e) future::plan(future::sequential))
 
 # Genera manifest.json

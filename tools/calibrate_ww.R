@@ -4,8 +4,9 @@
 # It reads the current data cache (it never downloads) and writes config/ww_thresholds.csv
 # (or the file given as first argument). Waves are weighted by recency (half-life in years,
 # default 2; "none" = all equal), and the median over half-lives 1, 2 and 3 years is used when they
-# disagree by more than 10 points. A plant needs at least 4 effective waves to get its own
-# threshold and a pathogen needs 4 to avoid inheriting its group's. Candidate thresholds: 20 to 80 %.
+# disagree by more than 10 points. A past wave is a rise of at least 0.4 log10 (about 2.5 times).
+# A plant gets its own threshold with at least 3 real (unweighted) waves; a pathogen needs 4 effective
+# waves to avoid inheriting its group's. Candidate thresholds: 20 to 75 %.
 # Do not run it on every data update: recalibrating changes the past alerts too.
 Sys.setenv(HCVT_DATA_MODE = "cache")
 source("R/app_init.R")

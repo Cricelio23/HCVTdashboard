@@ -48,7 +48,7 @@
       if (any(hit)) { det <- det + wwave[j]; lead_sum <- lead_sum + wwave[j] * (w$i_peak[j] - min(st[hit])) }
     }
     data.frame(threshold = th, waves = sum(wwave), detected = det, episodes = length(st), outside = sum(wday[st[!inwin]]), years = years,
-               lead_sum = lead_sum)
+               lead_sum = lead_sum, n_real = nrow(w))                    # n_real: number of waves without recency weights
   }))
 }
 
@@ -72,7 +72,9 @@
 ww_calibrate <- function(scan, targets, sites = NULL, grid = c(25, 30, 40, 50, 62), min_detect = 0.9, min_waves_plant = 5L,
                          window = 14L, rule = "conservative", min_quantified = 3L, min_rise = 0.3, min_days = 61L,
                          lod_targets = targets, lod_by = "plant", fit_method = "map", path = NULL, half_life = NULL,
-                         groups = NULL, min_waves_target = 4L, default_threshold = 62, min_quantified_by = NULL) {
+                         groups = NULL, min_waves_target = 4L, default_threshold = 62, min_quantified_by = NULL,
+                         min_real_waves_plant = 0L) {
+  # Local change (dashboard): `min_real_waves_plant` = unweighted waves a plant also needs to get its own threshold.
   # Local change (dashboard): `min_quantified_by` = named vector (target -> min_quantified) overriding `min_quantified` for those targets.
   mq_of <- function(tg) if (!is.null(min_quantified_by) && tg %in% names(min_quantified_by)) as.integer(min_quantified_by[[tg]]) else min_quantified
   # Local changes (dashboard): `half_life` (recency weights, see .ww_calib_series) and `groups` (named list of target names): a target with fewer than
@@ -133,9 +135,13 @@ ww_calibrate <- function(scan, targets, sites = NULL, grid = c(25, 30, 40, 50, 6
     gt <- g[g$target == tg, ]
     for (s in unique(gt$site_id)) {
       gs <- gt[gt$site_id == s, ]; plant <- summ(gs, s, tg, "plant")
-      if (usable(gs, plant, min_waves_plant)) out[[length(out) + 1]] <- plant
-      else {                                                            # inherits the target threshold; its own statistics at that threshold are reported
-        src <- sprintf("target (plant has %.1f waves < %s or none detected)", gs$waves[1], format(min_waves_plant))
+      enough <- gs$n_real[1] >= min_real_waves_plant
+      if (enough && usable(gs, plant, min_waves_plant)) {
+        if (min_real_waves_plant > 0) plant$source <- sprintf("plant (%d real waves)", as.integer(gs$n_real[1]))
+        out[[length(out) + 1]] <- plant
+      } else {                                                          # inherits the target threshold; its own statistics at that threshold are reported
+        src <- if (!enough) sprintf("target (plant has %d real waves < %d)", as.integer(gs$n_real[1]), as.integer(min_real_waves_plant)) else
+          sprintf("target (plant has %.1f waves < %s or none detected)", gs$waves[1], format(min_waves_plant))
         if (grepl("^(group|median)", base$source)) src <- paste0(src, "; target threshold: ", sub(" [(].*", "", base$source))
         out[[length(out) + 1]] <- inherit(gs, s, tg, base$threshold, src)
       }

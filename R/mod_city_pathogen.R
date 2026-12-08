@@ -177,7 +177,9 @@ city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRU
   } else {
     pct <- function(x) paste0(ifelse(x > 0, "+", ""), format(round(x), big.mark = ",", trim = TRUE), "%")
     c(list(sprintf(tr("alert_p_growth", lang), sprintf("%.0f%%", 100 * current$P_growth[1])),
-        sprintf(tr("alert_threshold", lang), format(current$threshold[1]))),
+        # A rise of x% in 14 days is the same as doubling every 14 * log(2) / log(1 + x / 100) days.
+        sprintf(tr("alert_threshold", lang), format(current$threshold[1]),
+          format(round(14 * log(2) / log(1 + current$threshold[1] / 100))))),
       if (all(is.finite(unlist(current[c("change_pct", "change_lo", "change_hi")]))))
         list(sprintf(tr("alert_change", lang), pct(current$change_pct[1]), pct(current$change_lo[1]),
           pct(current$change_hi[1])))

@@ -3563,13 +3563,13 @@
       "checksum": "fce9b4c6be11bbf41806f0df71238e1f"
     },
     "cache/dashboard-data.rds": {
-      "checksum": "c1077108f4d884e4f3670336fc6fe084"
+      "checksum": "92c79a5da8599755e56e25d2ace66cf2"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "c7227ad1345183b0df8f087b82e89dad"
+      "checksum": "fc9dcfbc72ec5ef4fedb2c35eeaef50b"
     },
     "R/00_packages.R": {
-      "checksum": "3d59b02a924123bdd04916003aed3800"
+      "checksum": "89274150d407a8bc01136b0d19cc541c"
     },
     "R/01_config.R": {
       "checksum": "c08b43bbf7dc7a0057c2691cc21fde14"
@@ -3590,10 +3590,10 @@
       "checksum": "e70f954df0927b2b049114d30b7a04f9"
     },
     "R/i18n.R": {
-      "checksum": "4f4ec06ff8f32287926866f11abc0d35"
+      "checksum": "c420f1f417a295f7a41c952307e0556d"
     },
     "R/mod_city_pathogen.R": {
-      "checksum": "dffa9513469145bda051278bc737c63c"
+      "checksum": "52390b6f0c2107c5654e76aa8897aff4"
     },
     "R/mod_city_update.R": {
       "checksum": "1349c1b5ae7043da31c24ec1e3d548cf"
@@ -3617,7 +3617,7 @@
       "checksum": "88933b7a6845e449f7b8520ffd208b24"
     },
     "R/ww_alerts.R": {
-      "checksum": "ee6b44b8137e177e20f7ec7098d44cc9"
+      "checksum": "f36392fab5c176319ed631ddf60882f5"
     },
     "README.md": {
       "checksum": "37229bf7ed4bf59cf8146afa7e30f5b5"
@@ -3626,16 +3626,16 @@
       "checksum": "61a69b4729d9a3839e4ff7dbbcb3cf48"
     },
     "tools/calibrate_ww.R": {
-      "checksum": "4e4088618e163d7f8b69a73017f14e2b"
+      "checksum": "7300700510783e343f1ed68d3e7d0596"
     },
     "ww_functions/R/ww_alert.R": {
       "checksum": "b1efed7da0eb3aafb95af00caa3d7e3b"
     },
     "ww_functions/R/ww_calibrate.R": {
-      "checksum": "05278d89eaa2ea852d5592a4058dfa72"
+      "checksum": "56a44dac7e510f8e31fe934a5f4017c4"
     },
     "ww_functions/R/ww_core.R": {
-      "checksum": "29cfe5147d3ecad78bb61d1d97f39d45"
+      "checksum": "6401c8fbebb139d5ad9e0c90f8eecfd3"
     },
     "ww_functions/R/ww_data.R": {
       "checksum": "a628cebbbfb4e278d16e16efe44be5a3"
@@ -3644,7 +3644,7 @@
       "checksum": "416188cc97b907f1a62982d7d55caec9"
     },
     "ww_functions/README.md": {
-      "checksum": "1a3fde6978f9e13eba98dbb7031da299"
+      "checksum": "5724111bac8eeca82bc6c219a7772485"
     },
     "www/hcvt_ww.png": {
       "checksum": "1136233251d47df8c17c904c397271a1"
