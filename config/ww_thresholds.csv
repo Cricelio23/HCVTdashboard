@@ -37,11 +37,11 @@
 "Merced Wastewater Treatment Plant | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,0,0,NA,NA,2026-12-03
 "Turlock Regional Water Quality Control Facility | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.5 waves); target threshold: group influenza",0.5,100,0,51,NA,2026-12-03
 "Woodland Water Pollution Control Facility | CA","InfA_H5",80,"target (no per-plant thresholds; plant has 0.0 waves); target threshold: group influenza",0,NA,0,NA,NA,2026-12-03
-"*","Influenza_A",80,"target (pooled over plants)",7.2,100,0.77,47.5,TRUE,2026-12-03
-"City of Davis Wastewater Treatment Plant | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 2.1 waves)",2.1,100,0,50.7,NA,2026-12-03
-"Merced Wastewater Treatment Plant | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.9 waves)",1.9,100,0.99,59.2,NA,2026-12-03
-"Turlock Regional Water Quality Control Facility | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.6 waves)",1.6,100,1.08,37,NA,2026-12-03
-"Woodland Water Pollution Control Facility | CA","Influenza_A",80,"target (no per-plant thresholds; plant has 1.6 waves)",1.6,100,1.18,40.3,NA,2026-12-03
+"*","Influenza_A",62,"fixed at 62 by hand: value evaluated in the manuscript (not chosen by calibration)",7.2,100,1.35,48.4,TRUE,2026-12-08
+"City of Davis Wastewater Treatment Plant | CA","Influenza_A",62,"fixed at 62 by hand: value evaluated in the manuscript (not chosen by calibration)",2.1,100,1.42,53.5,NA,2026-12-08
+"Merced Wastewater Treatment Plant | CA","Influenza_A",62,"fixed at 62 by hand: value evaluated in the manuscript (not chosen by calibration)",1.9,100,0.99,59.7,NA,2026-12-08
+"Turlock Regional Water Quality Control Facility | CA","Influenza_A",62,"fixed at 62 by hand: value evaluated in the manuscript (not chosen by calibration)",1.6,100,1.08,37,NA,2026-12-08
+"Woodland Water Pollution Control Facility | CA","Influenza_A",62,"fixed at 62 by hand: value evaluated in the manuscript (not chosen by calibration)",1.6,100,1.98,40.3,NA,2026-12-08
 "*","Influenza_B",75,"target (pooled over plants)",4.5,91.3,0,25.3,TRUE,2026-12-03
 "City of Davis Wastewater Treatment Plant | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 1.7 waves)",1.7,100,0,25.1,NA,2026-12-03
 "Merced Wastewater Treatment Plant | CA","Influenza_B",75,"target (no per-plant thresholds; plant has 0.9 waves)",0.9,58.3,0,54,NA,2026-12-03
