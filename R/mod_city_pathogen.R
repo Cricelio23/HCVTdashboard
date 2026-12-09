@@ -146,7 +146,7 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
 # ---- Growth alert (ww_functions/) ----
 city_pathogen_alert_labels <- function(lang, status = NULL) {
   keys <- c("band", "smoothed", "below_lod", "measured", "nondetect", "pgrowth", "conc", "p",
-    "insufficient", "hover_smoothed", "hover_below", "hover_nondetect", "window", "change", "change_na", "pup")
+    "insufficient", "hover_smoothed", "hover_below", "hover_nondetect", "window", "change", "change_na", "pup", "above")
   labels <- as.list(stats::setNames(tr(paste0("alert_plot_", keys), lang), keys))
   if (!is.null(status)) labels$status <- tr(paste0("alert_status_", status), lang)
   labels
@@ -379,8 +379,13 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       shiny::req(input$city, input$pathogen)
       entry <- selected_alert()
       if (is.list(entry) && is.data.frame(entry$daily)) {
-        shiny::div(class = "city-pathogen-plot",
-          plotly::plotlyOutput(session$ns("alert_plot"), width = "100%", height = "560px"))
+        # Scale of the concentration axis: logarithmic (default; the alert is about relative growth) or linear.
+        shiny::tagList(
+          shiny::radioButtons(session$ns("alert_scale"), label = NULL, inline = TRUE,
+            choices = stats::setNames(c("log", "linear"), tr(c("alert_scale_log", "alert_scale_linear"), lang())),
+            selected = shiny::isolate(if (is.null(input$alert_scale)) "log" else input$alert_scale)),
+          shiny::div(class = "city-pathogen-plot",
+            plotly::plotlyOutput(session$ns("alert_plot"), width = "100%", height = "560px")))
       } else {
         shiny::div(class = "ww-alert-note", if (input$city %in% config$ww_alerts$exclude_cities)
           tr("alert_excluded", lang()) else if (is.null(ww$alerts()))
@@ -402,7 +407,19 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       if (!is.na(days) && days > 0L) sampled <- sampled[sampled >= end_date - days + 1L]
       start_date <- if (length(sampled)) min(sampled) else min(entry$daily$date, na.rm = TRUE)
       title <- paste(input$city, unname(pathogen_labels(config, lang())[input$pathogen]), sep = " - ")
-      widget <- ww_env$ww_plot(entry, title, labels = city_pathogen_alert_labels(lang(), entry$current$status[1]))
+      log_scale <- !identical(input$alert_scale, "linear")
+      # Linear axis: capped like the main figure (a high quantile of the quantified values), so a peak does not flatten the rest.
+      y_max <- NULL
+      if (!log_scale) {
+        shown <- entry$daily[entry$daily$date >= start_date & entry$daily$date <= end_date, , drop = FALSE]
+        quantified <- shown$conc[!is.na(shown$conc) & !shown$nondetect & shown$conc > 0]
+        smooth <- 10^shown$level[!shown$below_lod %in% TRUE & is.finite(shown$level)]
+        top <- c(if (length(quantified)) as.numeric(stats::quantile(quantified, config$city_pathogen$raw_cap_prob,
+          na.rm = TRUE, names = FALSE, type = config$preprocessing$quantile_type)), smooth)
+        if (length(top)) y_max <- 1.08 * max(top, na.rm = TRUE)
+      }
+      widget <- ww_env$ww_plot(entry, title, labels = city_pathogen_alert_labels(lang(), entry$current$status[1]),
+        log_scale = log_scale, y_max = y_max)
       widget <- plotly::layout(widget, autosize = TRUE,
         xaxis = list(range = c(format(start_date), format(max(end_date, entry$daily$date)))),
         xaxis2 = list(range = c(format(start_date), format(max(end_date, entry$daily$date)))))

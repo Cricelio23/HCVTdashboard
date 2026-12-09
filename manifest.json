@@ -3560,7 +3560,7 @@
       "checksum": "fce9b4c6be11bbf41806f0df71238e1f"
     },
     "cache/dashboard-data.rds": {
-      "checksum": "ff31e61f300177c5f184d7949b49ed53"
+      "checksum": "a1d512ae656ad04d2a3c6636bebfbe15"
     },
     "config/ww_thresholds.csv": {
       "checksum": "c4179ff7ddb9bb81075efeebb72dddf3"
@@ -3587,10 +3587,10 @@
       "checksum": "cafec14b68be2cbfdea927f5a9f43eb2"
     },
     "R/i18n.R": {
-      "checksum": "f292939b6f79bdf351b914a40e4a9287"
+      "checksum": "6b668b04c4586c396976b3620ace731c"
     },
     "R/mod_city_pathogen.R": {
-      "checksum": "965fb121237eaeef2417d919b2eceb32"
+      "checksum": "0bb13194582a153ced600051a5439f33"
     },
     "R/mod_city_update.R": {
       "checksum": "0cfaeae977a8da9e45166f4667797d73"
@@ -3635,7 +3635,7 @@
       "checksum": "fe214e69e0f722229c0e076530b853ea"
     },
     "ww_functions/R/ww_plot.R": {
-      "checksum": "4fb1f2727333b85c84bbdcb722edd582"
+      "checksum": "5bf89e5a4cd6b70239584cf5e0e55015"
     },
     "ww_functions/README.md": {
       "checksum": "f2ce7a670806135cfd800179083b36f7"
