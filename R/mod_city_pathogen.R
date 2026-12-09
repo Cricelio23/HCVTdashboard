@@ -176,23 +176,27 @@ city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRU
     list(tr("alert_insufficient_detail", lang))
   } else {
     pct <- function(x) paste0(ifelse(x > 0, "+", ""), format(round(x), big.mark = ",", trim = TRUE), "%")
-    c(list(sprintf(tr("alert_p_growth", lang), sprintf("%.0f%%", 100 * current$P_growth[1])),
-        sprintf(tr("alert_p_any", lang), sprintf("%.0f%%", 100 * utils::tail(entry$daily$P_up, 1))),
+    # Three groups: probabilities (the definition of growth sits under the probability that uses it), the change estimated
+    # by the model, and the count of the alert. `indent` marks a line that explains the one above it.
+    indent <- function(x) shiny::div(style = "padding-left: 1.1em; opacity: .85;", x)
+    group <- function(...) shiny::div(style = "margin-top: .5em;", ...)
+    c(list(shiny::div(sprintf(tr("alert_p_growth", lang), sprintf("%.0f%%", 100 * current$P_growth[1]))),
         # A rise of x% in 14 days is the same as doubling every 14 * log(2) / log(1 + x / 100) days.
-        sprintf(tr("alert_threshold", lang), format(current$threshold[1]),
+        indent(sprintf(tr("alert_threshold", lang), format(current$threshold[1]),
           format(round(14 * log(2) / log(1 + current$threshold[1] / 100))))),
+        shiny::div(sprintf(tr("alert_p_any", lang), sprintf("%.0f%%", 100 * utils::tail(entry$daily$P_up, 1))))),
       if (all(is.finite(unlist(current[c("change_pct", "change_lo", "change_hi")]))))
-        list(sprintf(tr("alert_change", lang), pct(current$change_pct[1]), pct(current$change_lo[1]),
-          pct(current$change_hi[1])))
+        list(group(sprintf(tr("alert_change", lang), pct(current$change_pct[1])),
+          indent(sprintf(tr("alert_change_interval", lang), pct(current$change_lo[1]), pct(current$change_hi[1])))))
       else if (isTRUE(current$change_below_lod[1])) {
-        list(tr(if (isTRUE(current$below_lod[1])) "alert_change_low_now" else "alert_change_low_before", lang))
+        list(group(tr(if (isTRUE(current$below_lod[1])) "alert_change_low_now" else "alert_change_low_before", lang)))
       },
-      if (status == "alert") list(sprintf(tr("alert_days_in_alert", lang), as.integer(current$days_in_alert[1])),
+      if (status == "alert") list(group(sprintf(tr("alert_days_in_alert", lang), as.integer(current$days_in_alert[1])),
         # The alert ends after n_end days in a row on which a rise of any size is no longer more likely than not.
-        sprintf(tr("alert_days_ending", lang), sum(cumprod(rev(entry$daily$P_up) <= 0.5 & !is.na(rev(entry$daily$P_up)))),
-          as.integer(entry$settings$rule$n_end)))
-      else list(sprintf(tr("alert_days_counted", lang), as.integer(current$days_P_above[1]),
-        as.integer(entry$settings$rule$n_days))))
+        shiny::div(sprintf(tr("alert_days_ending", lang), sum(cumprod(rev(entry$daily$P_up) <= 0.5 & !is.na(rev(entry$daily$P_up)))),
+          as.integer(entry$settings$rule$n_end)))))
+      else list(group(sprintf(tr("alert_days_counted", lang), as.integer(current$days_P_above[1]),
+        as.integer(entry$settings$rule$n_days)))))
   }
   if (!isTRUE(calibrated)) lines <- c(lines, list(tr("alert_uncalibrated", lang)))
   box(tr(paste0("alert_status_", status), lang), colors,
