@@ -60,13 +60,49 @@ ww_alert_trim <- function(result, from) {
   result
 }
 
+# Same analysis as ww_functions' ww_alert_all(), but only for the series in `keep` (data.frame with city and pathogen; NULL = all).
+# The LOD is still pooled over every target of the plant, so the results of the series that are analysed do not change.
+# Series with too few detections (see compute_ww_status()) are not fitted: they only show detection.
+ww_alert_selected <- function(scan, targets, config, thresholds, keep = NULL) {
+  site_city <- unique(scan[c("City", "Site_Name")])
+  site_city$site_id <- paste(site_city$Site_Name, config$ww_alerts$state, sep = " | ")
+  lodded <- ww_env$ww_lod(ww_env$ww_long(scan, targets), by = "plant")
+  ref_date <- max(lodded$date[!is.na(lodded$conc)])
+  combos <- unique(as.data.frame(lodded)[!is.na(lodded$conc), c("site_id", "target")])
+  if (!is.null(keep)) {
+    city <- site_city$City[match(combos$site_id, site_city$site_id)]
+    combos <- combos[paste(city, combos$target, sep = "\r") %in%
+      paste(keep$city, sub("_norm_PMMoV$", "", keep$pathogen), sep = "\r"), , drop = FALSE]
+  }
+  if (!nrow(combos)) return(NULL)
+  by_target <- config$ww_alerts$min_quantified_by_target
+  res <- list(); rows <- list()
+  for (i in seq_len(nrow(combos))) {
+    s <- combos$site_id[i]; tg <- combos$target[i]; key <- paste(s, tg, sep = " || ")
+    th <- ww_env$ww_threshold_for(thresholds, s, tg)
+    mq <- if (!is.null(by_target) && tg %in% names(by_target)) as.integer(by_target[[tg]]) else config$ww_alerts$min_quantified
+    out <- tryCatch(ww_env$ww_alert(ww_env$ww_prepare(lodded, s, tg), threshold = th, ref_date = ref_date, target = tg, min_quantified = mq),
+      error = function(e) list(current = data.frame(date = as.Date(NA), status = "insufficient", label = "Insufficient data",
+        colour = "#969696", P_growth = NA_real_, days_P_above = NA_integer_, days_in_alert = NA_integer_, level = NA_real_,
+        below_lod = NA, change_pct = NA_real_, change_lo = NA_real_, change_hi = NA_real_, change_below_lod = NA,
+        doubling_time = NA_real_, threshold = th, validated = NA),
+        diagnostics = data.frame(ok = FALSE, note = conditionMessage(e))))
+    res[[key]] <- out
+    rows[[key]] <- cbind(site_id = s, target = tg, out$current, note = out$diagnostics$note)
+  }
+  list(summary = do.call(rbind, unname(rows)), results = res, ref_date = ref_date)
+}
+
 # Alerts for every plant and pathogen of the dashboard. Returns NULL when there is nothing to analyse.
 compute_ww_alerts <- function(data, config, scan = ww_alert_scan(data, config),
     thresholds = ww_read_thresholds(config)) {
   targets <- ww_alert_active_targets(scan)
   if (!nrow(scan) || !length(targets)) return(NULL)
-  result <- ww_env$ww_alert_all(scan, targets, calibration = thresholds,
-    min_quantified = config$ww_alerts$min_quantified, min_quantified_by = config$ww_alerts$min_quantified_by_target)
+  # Only the series with enough detections are fitted (the dashboard shows detection only for the rest).
+  status <- tryCatch(compute_ww_status(compute_ww_lod(data, config, scan), config), error = function(e) NULL)
+  keep <- if (is.data.frame(status)) status[status$eligible, c("city", "pathogen"), drop = FALSE] else NULL
+  result <- ww_alert_selected(scan, targets, config, thresholds, keep)
+  if (is.null(result)) return(NULL)
   site_city <- unique(scan[c("City", "Site_Name")])
   site_city$site_id <- paste(site_city$Site_Name, config$ww_alerts$state, sep = " | ")
   summary <- result$summary
@@ -133,7 +169,7 @@ ww_alerts_signature <- function(scan, thresholds, settings = NULL) {
   code <- unname(tools::md5sum(list.files(file.path("ww_functions", "R"), full.names = TRUE)))
   tmp <- tempfile("ww-signature-")
   on.exit(unlink(tmp), add = TRUE)
-  writeBin(serialize(list(scan, thresholds, code, settings, 1L), connection = NULL, version = 2), tmp)
+  writeBin(serialize(list(scan, thresholds, code, settings, 2L), connection = NULL, version = 2), tmp)
   unname(tools::md5sum(tmp))
 }
 
@@ -142,7 +178,7 @@ load_or_compute_ww_alerts <- function(data, config) {
   thresholds <- ww_read_thresholds(config)
   signature <- ww_alerts_signature(scan, thresholds,
     settings = list(config$ww_alerts$min_quantified, config$ww_alerts$min_quantified_by_target,
-      config$ww_alerts$history_years))
+      config$ww_alerts$history_years, config$ww_alerts$eligibility))
   path <- ww_alerts_cache_path(config)
   old <- if (file.exists(path)) tryCatch(readRDS(path), error = function(e) NULL) else NULL
   if (is.list(old) && identical(old$signature, signature) && !is.null(old$alerts)) return(old$alerts)
