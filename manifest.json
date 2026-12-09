@@ -3566,7 +3566,7 @@
       "checksum": "92c79a5da8599755e56e25d2ace66cf2"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "20ac6ff56678c066b2da196faae9e382"
+      "checksum": "c73db5bed3c52bd367d1068cce71ba0c"
     },
     "R/00_packages.R": {
       "checksum": "89274150d407a8bc01136b0d19cc541c"
@@ -3635,7 +3635,7 @@
       "checksum": "01266b654a4d4089ffc1a53afc8cad1e"
     },
     "ww_functions/R/ww_core.R": {
-      "checksum": "7dd6c7f297130ed205095de67f82b9da"
+      "checksum": "be53f72c5fcf8cf070a292c091e2f89a"
     },
     "ww_functions/R/ww_data.R": {
       "checksum": "a628cebbbfb4e278d16e16efe44be5a3"

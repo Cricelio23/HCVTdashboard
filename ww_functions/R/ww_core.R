@@ -12,6 +12,7 @@
 .WW_P0X <- 100                  # diffuse prior variance of the initial level
 .WW_P0B <- 0.05^2               # prior variance of the initial slope
 .WW_SDR_MAX <- 1                # upper bound of the observation SD with censoring
+.WW_SDB_MIN <- 0.0018           # Local change (dashboard): lowest slope noise of the MAP fit (about the 10th percentile of the series)
 .WW_PRIOR <- list(mu = c(log(0.0027), log(0.39)), sd = c(0.6, 0.4))   # prior of the paper (MAP fit): sdB 0.0027, sdR 0.39
 
 # Kalman filter; lim = left-censoring limits (log10 LOD on non-detect days, NA otherwise)
@@ -73,7 +74,14 @@
     o <- stats::optim(s, nll, method = "Nelder-Mead", control = control)
     if (is.null(best) || o$value < best$value) best <- o
   }
-  list(sdB = exp(best$par[1]), sdR = min(exp(best$par[2]), capR), convergence = best$convergence, method = method)
+  sdB <- exp(best$par[1]); sdR <- min(exp(best$par[2]), capR)
+  # Local change (dashboard): a very noisy series can be fitted with an almost rigid trend that misses short waves. Below .WW_SDB_MIN the
+  # slope noise is set to it and the observation SD is estimated again.
+  if (map && sdB < .WW_SDB_MIN) {
+    sdB <- .WW_SDB_MIN
+    sdR <- exp(stats::optimize(function(t) nll(c(log(sdB), t)), log(c(0.05, min(capR, 5))))$minimum)
+  }
+  list(sdB = sdB, sdR = sdR, convergence = best$convergence, method = method)
 }
 
 # Filtered probability of growth: P = P(x_t - x_{t-k} >= delta | data up to t), pg0 = P(x_t - x_{t-k} > 0 | data up to t).
