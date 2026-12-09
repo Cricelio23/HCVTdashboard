@@ -357,6 +357,11 @@ read_all_data <- function(config = app_config(), force_refresh = FALSE) {
       message("Real-time LOD unavailable: ", conditionMessage(e))
       NULL
     })
+    # Which series have enough detections for the growth-alert analysis (the others show detection only).
+    model$ww_status <- tryCatch(compute_ww_status(model$ww_lod, config), error = function(e) {
+      message("Alert eligibility unavailable: ", conditionMessage(e))
+      NULL
+    })
     sample_dates <- loaded$data$Collection_Date
     scan_dates <- sample_dates[loaded$data$City != "Modesto"]
     modesto_dates <- sample_dates[loaded$data$City == "Modesto"]

@@ -203,6 +203,46 @@ city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRU
     shiny::div(class = "metric-card-detail", lapply(lines, shiny::div)))
 }
 
+# Series without enough detections for the growth-alert analysis: when it was last detected and how many recent samples were.
+city_pathogen_detection_card <- function(row, lang, config) {
+  colors <- c(background = "#eef1f3", text = "#17324a", border = "#9AA5B1")
+  count <- function(key, detected, samples) shiny::div(sprintf(tr("detection_count", lang), tr(key, lang),
+    as.integer(detected), as.integer(samples)))
+  last <- if (!is.na(row$last_detection)) sprintf(tr("detection_last", lang), format(row$last_detection, "%m/%d/%Y")) else
+    tr("detection_none", lang)
+  shiny::div(class = "metric-card ww-alert-card", style = paste0("background:", colors[["background"]],
+      ";border-left-color:", colors[["border"]], ";color:", colors[["text"]], ";"),
+    shiny::div(class = "metric-card-label", style = paste0("color:", colors[["text"]], ";"), tr("detection_title", lang)),
+    shiny::div(class = "metric-card-value", style = paste0("color:", colors[["text"]], ";"), tr("detection_value", lang)),
+    shiny::div(class = "metric-card-detail",
+      shiny::div(last), count("detection_14", row$q14, row$s14), count("detection_30", row$q30, row$s30),
+      count("detection_window", row$quantified_window, row$samples_window),
+      shiny::div(style = "margin-top: .5em;", sprintf(tr("detection_needed", lang), as.integer(config$ww_alerts$eligibility$enter),
+        as.integer(row$quantified_window)))))
+}
+
+# Only the samples (detected values; non-detects at their LOD), without smoothing or probabilities.
+city_pathogen_detection_plot <- function(samples, title, lang, start_date, end_date) {
+  shiny::validate(shiny::need(is.data.frame(samples) && nrow(samples), tr("alert_no_series", lang)))
+  detected <- samples[samples$conc > 0, , drop = FALSE]
+  nondetect <- samples[samples$conc <= 0, , drop = FALSE]
+  conc <- tr("alert_plot_conc", lang)
+  v <- c(detected$conc, nondetect$lod); v <- v[is.finite(v) & v > 0]
+  k <- if (length(v)) floor(log10(min(v))):ceiling(log10(max(v))) else 0:1
+  ticks <- sort(c(10^k, 3 * 10^k))
+  plot <- plotly::plot_ly() |>
+    plotly::add_markers(data = detected, x = ~date, y = ~conc, name = tr("alert_plot_measured", lang),
+      marker = list(color = "#444444", size = 7),
+      hovertemplate = paste0("%{x|%d %b %Y}<br>%{y:.3s} ", conc, "<extra></extra>")) |>
+    plotly::add_markers(data = nondetect, x = ~date, y = ~lod, name = tr("alert_plot_nondetect", lang),
+      marker = list(color = "#999999", size = 5, symbol = "triangle-down-open"),
+      hovertemplate = paste0("%{x|%d %b %Y}<br>", tr("alert_plot_hover_nondetect", lang), " %{y:.3s}<extra></extra>"))
+  plotly::layout(plot, title = title, autosize = TRUE, hovermode = "x unified",
+    legend = list(orientation = "h", y = -0.15),
+    xaxis = list(range = c(format(start_date), format(end_date))),
+    yaxis = list(type = "log", title = conc, tickmode = "array", tickvals = ticks, ticktext = ww_env$.ww_tick_label(ticks)))
+}
+
 city_pathogen_clean_legend <- function(widget, lang) {
   replacements <- c(
     "level: low" = metric_label("low", lang),
@@ -270,8 +310,8 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
         config$city_pathogen$default_city)
       shiny::updateSelectInput(session, "city", label = tr("selected_city", lang()),
         choices = config$reporting_cities, selected = city)
-      group_choices <- stats::setNames(c("all", "seasonal", "nonseasonal", "respiratory", "gastrointestinal"),
-        tr(c("all", "seasonal", "nonseasonal", "respiratory", "gastrointestinal"), lang()))
+      group_choices <- stats::setNames(c("all", "seasonal", "nonseasonal", "respiratory", "gastrointestinal", "alert"),
+        tr(c("all", "seasonal", "nonseasonal", "respiratory", "gastrointestinal", "alert_pathogens"), lang()))
       group <- shiny::isolate(if (!is.null(input$group) && input$group %in% unname(group_choices)) input$group else "all")
       shiny::updateSelectInput(session, "group", label = tr("pathogen_group", lang()),
         choices = group_choices, selected = group)
@@ -282,9 +322,16 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
           config$city_pathogen$default_window else input$window), inline = TRUE)
     })
     shiny::observe({
-      available <- city_pathogen_group(if (is.null(input$group)) "all" else input$group, config)
+      group <- if (is.null(input$group)) "all" else input$group
+      # "Pathogens with alert analysis": the ones with enough detections in the selected city (see compute_ww_status()).
+      available <- if (identical(group, "alert")) {
+        status <- tryCatch(model()$ww_status, error = function(e) NULL)
+        if (is.data.frame(status) && !is.null(input$city)) status$pathogen[status$city == input$city & status$eligible] else
+          character(0)
+      } else city_pathogen_group(group, config)
       choices <- pathogen_choices(config, lang())
       choices <- choices[unname(choices) %in% available]
+      if (!length(choices)) choices <- pathogen_choices(config, lang())   # no series with the analysis (or no data yet): show all
       current_pathogen <- shiny::isolate(input$pathogen)
       selected <- if (!is.null(current_pathogen) && current_pathogen %in% unname(choices)) current_pathogen else
         if (config$city_pathogen$default_pathogen %in% unname(choices)) config$city_pathogen$default_pathogen else
@@ -355,9 +402,21 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       if (is.null(alerts)) return(NULL)
       alerts$results[[ww_alert_key(input$city, input$pathogen)]]
     })
+    # Series without enough detections: detection only (card and figure), no alert analysis.
+    detection_only <- shiny::reactive({
+      status <- model()$ww_status
+      if (!is.data.frame(status) || is.null(input$city) || is.null(input$pathogen)) return(FALSE)
+      row <- status[status$city == input$city & status$pathogen == input$pathogen, , drop = FALSE]
+      nrow(row) == 1L && !isTRUE(row$eligible)
+    })
     output$alert_card <- shiny::renderUI({
       if (!alerts_on()) return(NULL)
       shiny::req(input$city, input$pathogen)
+      if (detection_only()) {
+        status <- model()$ww_status
+        return(city_pathogen_detection_card(status[status$city == input$city & status$pathogen == input$pathogen, , drop = FALSE],
+          lang(), config))
+      }
       alerts <- ww$alerts()
       if (is.null(alerts)) {
         return(city_pathogen_alert_card(NULL, "", lang(), config, unavailable = TRUE, computing = ww$computing()))
@@ -365,18 +424,24 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       city_pathogen_alert_card(selected_alert(), input$city, lang(), config, calibrated = isTRUE(alerts$calibrated))
     })
     output$alert_title_ui <- shiny::renderUI({
-      if (alerts_on()) shiny::h3(tr("alert_figure_title", lang()))
+      if (alerts_on()) shiny::h3(tr(if (detection_only()) "detection_figure_title" else "alert_figure_title", lang()))
     })
     output$alert_note <- shiny::renderUI({
       if (!alerts_on()) return(NULL)
+      rule <- config$ww_alerts$eligibility
+      eligibility <- shiny::p(sprintf(tr("alert_note_eligibility", lang()), as.integer(rule$enter),
+        as.integer(round(rule$window_days / 30.44)), as.integer(rule$exit)))
+      if (detection_only()) return(shiny::div(class = "ww-alert-note", eligibility))
       shiny::div(class = "ww-alert-note", shiny::p(sprintf(tr("alert_note_realtime", lang()), config$ww_alerts$history_years)),
         shiny::p(tr("alert_note_rule", lang())), shiny::p(tr("alert_note_change", lang())),
-        shiny::p(tr("alert_note_validation", lang())))
+        shiny::p(tr("alert_note_validation", lang())), eligibility)
     })
     # The figure only exists when there is a result; otherwise show why, without an empty box.
     output$alert_plot_ui <- shiny::renderUI({
       if (!alerts_on()) return(NULL)
       shiny::req(input$city, input$pathogen)
+      if (detection_only()) return(shiny::div(class = "city-pathogen-plot",
+        plotly::plotlyOutput(session$ns("alert_plot"), width = "100%", height = "420px")))
       entry <- selected_alert()
       if (is.list(entry) && is.data.frame(entry$daily)) {
         # Scale of the concentration axis: logarithmic (default; the alert is about relative growth) or linear.
@@ -396,6 +461,16 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
     output$alert_plot <- plotly::renderPlotly({
       value <- model()
       shiny::req(input$city, input$pathogen, input$window)
+      if (detection_only()) {
+        samples <- value$ww_lod[value$ww_lod$city == input$city & value$ww_lod$pathogen == input$pathogen, , drop = FALSE]
+        days <- suppressWarnings(as.integer(input$window))
+        sampled <- samples$date
+        if (!is.na(days) && days > 0L) sampled <- sampled[sampled >= value$analysis_end - days + 1L]
+        start_date <- if (length(sampled)) min(sampled) else min(samples$date, na.rm = TRUE)
+        title <- paste(input$city, unname(pathogen_labels(config, lang())[input$pathogen]), sep = " - ")
+        return(plotly::config(city_pathogen_detection_plot(samples, title, lang(), start_date,
+          max(value$analysis_end, samples$date)), responsive = TRUE))
+      }
       entry <- selected_alert()
       shiny::validate(shiny::need(is.list(entry) && is.data.frame(entry$daily),
         if (input$city %in% config$ww_alerts$exclude_cities) tr("alert_excluded", lang()) else

@@ -50,7 +50,10 @@ app_config <- function() {
       # An alert may start only if at least this many of the last 5 samples were quantified. HMPV, seasonal with many
       # non-detects at low levels, uses 2 (sensitivity analysis: earlier onset, no summer alerts).
       min_quantified = 3L,
-      min_quantified_by_target = c(HMPV_4 = 2L)),
+      min_quantified_by_target = c(HMPV_4 = 2L),
+      # Only series with enough detections get the growth-alert analysis (the rest show detection only): at least `enter`
+      # samples with a detection in the last `window_days` days (30 in 18 months) to start, and it stays until it falls below `exit`.
+      eligibility = list(window_days = 548L, enter = 30L, exit = 25L)),
     preprocessing = list(version = 11L, winsor_prob = .99, window_days = 14L,
       quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L,
       # Winsorization is only computed for the most recent years; older samples keep their raw value.

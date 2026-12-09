@@ -94,8 +94,34 @@ compute_ww_lod <- function(data, config, scan = ww_alert_scan(data, config)) {
   site_city <- unique(scan[c("City", "Site_Name")])
   site_city$site_id <- paste(site_city$Site_Name, config$ww_alerts$state, sep = " | ")
   data.frame(city = site_city$City[match(lodded$site_id, site_city$site_id)],
-    pathogen = paste0(lodded$target, "_norm_PMMoV"), date = lodded$date, lod = lodded$lod,
+    pathogen = paste0(lodded$target, "_norm_PMMoV"), date = lodded$date, conc = lodded$conc, lod = lodded$lod,
     stringsAsFactors = FALSE)
+}
+
+# Which series get the growth-alert analysis. A series needs at least `enter` samples with a detection in the last `window_days`
+# days (30 in 18 months) to start with it, and keeps it until it falls below `exit` (25), so it does not switch on and off between
+# data updates. The state is replayed from the first sample, so it only depends on the data. The other series show detection only.
+# `samples`: output of compute_ww_lod() (a conc of 0 is a non-detect). Recent counts are relative to the last sample of all the series.
+compute_ww_status <- function(samples, config) {
+  if (!is.data.frame(samples) || !nrow(samples)) return(NULL)
+  rule <- config$ww_alerts$eligibility
+  last_date <- max(samples$date, na.rm = TRUE)
+  rows <- lapply(split(samples, paste(samples$city, samples$pathogen, sep = "\r")), function(z) {
+    detected <- sort(as.numeric(z$date[z$conc > 0]))
+    at <- sort(unique(c(as.numeric(z$date), as.numeric(last_date))))
+    n <- findInterval(at, detected) - findInterval(at - rule$window_days, detected)   # detections in (t - window, t]
+    on <- FALSE
+    for (v in n) on <- if (on) v >= rule$exit else v >= rule$enter
+    recent <- function(days) z$date > last_date - days
+    data.frame(city = z$city[1], pathogen = z$pathogen[1], eligible = on, quantified_window = utils::tail(n, 1L),
+      samples_window = sum(recent(rule$window_days)),
+      last_detection = if (length(detected)) as.Date(max(detected), origin = "1970-01-01") else as.Date(NA),
+      q14 = sum(recent(14L) & z$conc > 0), s14 = sum(recent(14L)), q30 = sum(recent(30L) & z$conc > 0), s30 = sum(recent(30L)),
+      stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
 }
 
 ww_alert_key <- function(city, pathogen) paste(city, pathogen, sep = "\r")
