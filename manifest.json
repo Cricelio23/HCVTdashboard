@@ -3556,14 +3556,11 @@
     ".gitattributes": {
       "checksum": "05bdb783ee6514c8c072e47680af8ff7"
     },
-    "Agents.md": {
-      "checksum": "2e8ca55d41afb961d4029840ed7dece3"
-    },
     "app.R": {
       "checksum": "fce9b4c6be11bbf41806f0df71238e1f"
     },
     "cache/dashboard-data.rds": {
-      "checksum": "92c79a5da8599755e56e25d2ace66cf2"
+      "checksum": "ff31e61f300177c5f184d7949b49ed53"
     },
     "config/ww_thresholds.csv": {
       "checksum": "c4179ff7ddb9bb81075efeebb72dddf3"
@@ -3622,14 +3619,11 @@
     "README.md": {
       "checksum": "4b81407610cdda1011614f5b0c2a46bb"
     },
-    "tests/20261120_MetricText_CrisNewDashboard.docx": {
-      "checksum": "61a69b4729d9a3839e4ff7dbbcb3cf48"
-    },
     "tools/calibrate_ww.R": {
       "checksum": "7300700510783e343f1ed68d3e7d0596"
     },
     "ww_functions/R/ww_alert.R": {
-      "checksum": "bcf629f2e7c57c5ac74e748347ae3762"
+      "checksum": "93ca1f322648c7550b35d7130a049be1"
     },
     "ww_functions/R/ww_calibrate.R": {
       "checksum": "01266b654a4d4089ffc1a53afc8cad1e"
@@ -3644,7 +3638,7 @@
       "checksum": "4fb1f2727333b85c84bbdcb722edd582"
     },
     "ww_functions/README.md": {
-      "checksum": "938dccac63f3a40a25de44063a15b660"
+      "checksum": "f2ce7a670806135cfd800179083b36f7"
     },
     "www/main_logo.svg": {
       "checksum": "b7b163b90c507aeafd5265e4e6b22138"
