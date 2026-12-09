@@ -8,7 +8,7 @@
 
 WW_LOD_DEFAULT <- 1000   # copies/g: typical WastewaterSCAN value, used until enough positives are available
 WW_LOD_MIN_N <- 5L       # positives needed before the empirical LOD replaces the default
-WW_WELLS_SPLIT <- 8L     # samples with >= 8 PCR wells (about 10) and with fewer (about 6) have different LODs
+WW_WELLS_REF <- 6L      # usual number of PCR wells: from this number up, LOD per exact number of wells; below it, scaled
 
 #' Long format of the WastewaterSCAN file: one row per plant, date and target.
 #' @param scan data.frame read from scan.csv (columns Site_Name, State_Abbr, Collection_Date, <target>_gc_g_dry_weight, <target>_num_wells)
@@ -31,22 +31,38 @@ ww_long <- function(scan, targets = NULL) {
   unique(out, by = c("site_id", "target", "date"))                       # one row per day: the first with a result
 }
 
-#' Real-time LOD of every sample: the smallest quantified concentration among the EARLIER samples of the same plant analysed with the same number of
-#' PCR wells (>= 8 or fewer), pooling all the targets of the plant (by = "plant", the default: the LOD is a property of the sample - dry mass, volume
-#' analysed - so pooling the targets gives more positives and a more stable estimate). by = "target" reproduces the paper (one LOD per plant and target).
-#' With fewer than WW_LOD_MIN_N earlier positives, WW_LOD_DEFAULT. Uses past data only.
+#' Real-time LOD of every sample, from past data only, pooling all the targets of the plant (by = "plant", the default: the LOD is a property of the
+#' sample - dry mass, volume analysed - so pooling the targets gives more positives and a more stable estimate) or per plant and target (by = "target").
+#'   * WW_WELLS_REF (6) or more PCR wells: the smallest quantified concentration among the EARLIER samples with the same number of wells; with fewer
+#'     than WW_LOD_MIN_N earlier positives, WW_LOD_DEFAULT.
+#'   * fewer wells: too few positives to estimate it, so the LOD of the last earlier sample with WW_WELLS_REF or more wells is scaled by
+#'     (its wells / wells of this sample), assuming the LOD is inversely proportional to the number of wells (an approximation). Without such an
+#'     earlier sample, WW_LOD_DEFAULT for WW_WELLS_REF wells, scaled in the same way.
+#' A missing number of wells takes that of the previous sample of the same plant and target (WW_WELLS_REF if there is none).
 #' @param long output of ww_long() (all the targets that should contribute to the pooled LOD)
-#' @return the same rows with the columns wells_group and lod (copies/g)
+#' @return the same rows with the columns wells_used and lod (copies/g)
 ww_lod <- function(long, by = c("plant", "target")) {
   by <- match.arg(by); x <- data.table::copy(data.table::as.data.table(long))
-  x[, wells_group := ifelse(is.na(wells), NA, wells >= WW_WELLS_SPLIT)]
-  x[, wells_group := { g <- wells_group; i <- which(!is.na(g)); if (length(i)) g[i][pmax(1L, findInterval(seq_along(g), i))] else rep(TRUE, .N) }, by = .(site_id, target)]
-  keys <- if (by == "plant") c("site_id", "wells_group") else c("site_id", "target", "wells_group")
-  x[, lod := {
+  x[, wells_used := { w <- ifelse(!is.na(wells) & wells > 0, wells, NA); i <- which(!is.na(w))
+    if (length(i)) w[i][pmax(1L, findInterval(seq_along(w), i))] else rep(as.numeric(WW_WELLS_REF), .N) }, by = .(site_id, target)]
+  unit <- if (by == "plant") "site_id" else c("site_id", "target")
+  x[, lod := NA_real_]
+  x[wells_used >= WW_WELLS_REF, lod := {
     pos <- !is.na(conc) & conc > 0; pd <- as.numeric(date[pos]); pc <- conc[pos]; o <- order(pd); pd <- pd[o]; pc <- cummin(pc[o])
     k <- findInterval(as.numeric(date) - 0.5, pd)                       # positives strictly before each date
     ifelse(k >= WW_LOD_MIN_N, pc[pmax(k, 1L)], WW_LOD_DEFAULT)
-  }, by = keys]
+  }, by = c(unit, "wells_used")]
+  x[, lod := {
+    ref <- which(wells_used >= WW_WELLS_REF); ref <- ref[order(date[ref], wells_used[ref])]; few <- which(wells_used < WW_WELLS_REF)
+    out <- lod
+    if (length(few)) {
+      k <- findInterval(as.numeric(date[few]) - 0.5, as.numeric(date[ref]))  # last sample with enough wells strictly before
+      has <- k > 0L; base <- rep(WW_LOD_DEFAULT, length(few)); n_base <- rep(as.numeric(WW_WELLS_REF), length(few))
+      base[has] <- lod[ref[k[has]]]; n_base[has] <- wells_used[ref[k[has]]]
+      out[few] <- base * n_base / wells_used[few]
+    }
+    out
+  }, by = unit]
   x[]
 }
 

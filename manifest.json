@@ -3566,7 +3566,7 @@
       "checksum": "92c79a5da8599755e56e25d2ace66cf2"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "c73db5bed3c52bd367d1068cce71ba0c"
+      "checksum": "c4179ff7ddb9bb81075efeebb72dddf3"
     },
     "R/00_packages.R": {
       "checksum": "89274150d407a8bc01136b0d19cc541c"
@@ -3638,13 +3638,13 @@
       "checksum": "be53f72c5fcf8cf070a292c091e2f89a"
     },
     "ww_functions/R/ww_data.R": {
-      "checksum": "a628cebbbfb4e278d16e16efe44be5a3"
+      "checksum": "fe214e69e0f722229c0e076530b853ea"
     },
     "ww_functions/R/ww_plot.R": {
       "checksum": "4fb1f2727333b85c84bbdcb722edd582"
     },
     "ww_functions/README.md": {
-      "checksum": "f4fac43a96b10b182da4fbfdfe441399"
+      "checksum": "938dccac63f3a40a25de44063a15b660"
     },
     "www/main_logo.svg": {
       "checksum": "b7b163b90c507aeafd5265e4e6b22138"
