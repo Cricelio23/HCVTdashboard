@@ -1,8 +1,9 @@
 # ww_alert.R - Smoothed series, probability of growth, alert rule and traffic light for one plant and one target.
 #
 # One fit on the whole series up to the last sample. For the LAST day this is strictly real time: the parameters and the filter use only data up to
-# that day. The earlier alert windows use today's parameters (retrospective); in the paper they gave almost the same alerts as parameters
-# re-estimated in real time (same onset day in 62 % of plant-seasons, within 7 days in 86 %).
+# that day. The earlier alert windows use today's parameters (retrospective). In the paper, for ITS rule (no pause, no restart after a gap, one LOD
+# per plant and pathogen), whole-series parameters gave almost the same alerts as parameters re-estimated in real time (same onset day in 62 % of
+# plant-seasons, within 7 days in 86 %). That agreement has not been measured for the rule of this dashboard (pause, gap restart, pooled LOD, floor on sdB).
 # The smoothed level (for display) uses later data; the probability of growth and the alerts use the FILTERED state (data up to each day).
 
 WW_RULES <- list(conservative = list(p_star = 0.5, n_days = 14L, n_end = 14L),   # main rule of the paper
@@ -25,14 +26,18 @@ WW_VALIDATED <- list(threshold = 62, rule = "conservative", targets = c("Influen
 #' @param min_days days of data before the first estimate (61, as in the paper)
 #' @param gap_days a longer stretch without samples restarts the filter and ends any alert (30)
 #' @param restart_days days of data after such a gap before the first estimate (30)
+#' @param n_pause days in a row on which the count of the alert pauses (see .ww_rule()); 0 = the rule of the paper
 #' @param target optional target name, only to flag whether the settings are those evaluated in the paper
 #' @return list(daily, episodes, current, diagnostics, settings)
+#' `validated` is TRUE only if the rule settings are those evaluated in the paper: threshold 62 %, conservative rule, censoring, no pause
+#' (`n_pause = 0`), no restart after a gap (`gap_days = Inf`) and influenza A or RSV. The parameters (whole series, MAP, floor on sdB) and the LOD of the
+#' dashboard are never those of the paper, so even then the result is not a replication of it.
 ww_alert <- function(d, threshold = 62, window = 14L, rule = "conservative", min_quantified = 3L, nondetects = c("censor", "lod2"),
                      ref_date = NULL, max_gap = 14L, min_days = 61L, fit_method = "map", target = NULL, status_labels = WW_STATUS,
-                     gap_days = 30L, restart_days = 30L) {
+                     gap_days = 30L, restart_days = 30L, n_pause = 3L) {
   nondetects <- match.arg(nondetects); ru <- .ww_rule_of(rule)
   validated <- isTRUE(threshold == WW_VALIDATED$threshold) && identical(rule, WW_VALIDATED$rule) && nondetects == "censor" &&
-    (is.null(target) || target %in% WW_VALIDATED$targets)
+    n_pause == 0L && !is.finite(gap_days) && (is.null(target) || target %in% WW_VALIDATED$targets)
   settings <- list(threshold = threshold, window = window, rule = ru, rule_name = if (is.character(rule)) rule else "custom",
                    min_quantified = min_quantified, nondetects = nondetects, validated = validated)
   warn <- character(0)
@@ -71,7 +76,7 @@ ww_alert <- function(d, threshold = 62, window = 14L, rule = "conservative", min
     early[i] <- seq_along(i) < (if (j == 1L) min_days else restart_days)
     qok[i] <- if (is.null(lim)) TRUE else .ww_quantified_ok(d$y[i], lim[i], m = min_quantified)
     P[i] <- replace(gp$P, early[i], NA); pg0[i] <- replace(gp$pg0, early[i], NA)
-    r <- .ww_rule(P[i], pg0[i], qok[i], ru$p_star, ru$n_days, ru$n_end)
+    r <- .ww_rule(P[i], pg0[i], qok[i], ru$p_star, ru$n_days, ru$n_end, n_pause)
     active[i] <- r$active; run[i] <- r$run
     d_mean[i] <- gp$d_mean; d_sd[i] <- gp$d_sd
     level[i] <- sm$level; level_sd[i] <- sm$level_sd; level_f[i] <- fl$Mf[, 1]; slope_f[i] <- fl$Mf[, 2]
@@ -108,7 +113,7 @@ ww_alert <- function(d, threshold = 62, window = 14L, rule = "conservative", min
                         change_pct = round(daily$change_pct[n]), change_lo = round(daily$change_lo[n]), change_hi = round(daily$change_hi[n]),
                         change_below_lod = daily$change_below_lod[n],
                         doubling_time = round(daily$doubling_time[n], 1), threshold = threshold, validated = validated)
-  if (!validated) warn <- c(warn, "threshold, rule or target differ from those evaluated in the paper (62 %, conservative, influenza A / RSV)")
+  if (!validated) warn <- c(warn, "threshold, rule, pause, gap restart or target differ from those evaluated in the paper (62 %, conservative, no pause, no restart, influenza A / RSV)")
   diag$sdB <- signif(fit$sdB, 3); diag$sdR <- signif(fit$sdR, 3); diag$converged <- fit$convergence == 0; diag$ok <- TRUE; diag$note <- paste(warn, collapse = "; ")
   list(daily = daily, episodes = episodes, current = current, diagnostics = diag, settings = settings)
 }
