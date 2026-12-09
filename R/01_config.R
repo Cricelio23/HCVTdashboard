@@ -47,10 +47,10 @@ app_config <- function() {
       # Growth alerts are fitted on all the data, so an alert already running where the figure starts is detected.
       # `history_years` only limits what is shown (NULL = all of it).
       history_years = 2,
-      # An alert may start only if at least this many of the last 5 samples were quantified. Seasonal pathogens
-      # with many non-detects at low levels use 2 (sensitivity analysis: earlier onset, no summer alerts).
+      # An alert may start only if at least this many of the last 5 samples were quantified. HMPV, seasonal with many
+      # non-detects at low levels, uses 2 (sensitivity analysis: earlier onset, no summer alerts).
       min_quantified = 3L,
-      min_quantified_by_target = c(HMPV_4 = 2L, Influenza_B = 2L)),
+      min_quantified_by_target = c(HMPV_4 = 2L)),
     preprocessing = list(version = 11L, winsor_prob = .99, window_days = 14L,
       quantile_type = 7L, min_window_samples = 1L, min_reference_samples = 3L,
       # Winsorization is only computed for the most recent years; older samples keep their raw value.

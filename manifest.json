@@ -3566,13 +3566,13 @@
       "checksum": "92c79a5da8599755e56e25d2ace66cf2"
     },
     "config/ww_thresholds.csv": {
-      "checksum": "fc9dcfbc72ec5ef4fedb2c35eeaef50b"
+      "checksum": "20ac6ff56678c066b2da196faae9e382"
     },
     "R/00_packages.R": {
       "checksum": "89274150d407a8bc01136b0d19cc541c"
     },
     "R/01_config.R": {
-      "checksum": "07cec10d4e5be2545feea1ee6378760c"
+      "checksum": "40d6deb123377da65818dbad56664a63"
     },
     "R/02_read_data.R": {
       "checksum": "a799e722c0299534045245ab2212e4e3"
@@ -3590,10 +3590,10 @@
       "checksum": "cafec14b68be2cbfdea927f5a9f43eb2"
     },
     "R/i18n.R": {
-      "checksum": "beadecab6d89b6c5eb767c311a46e6bb"
+      "checksum": "4a3a18da193ed43dc7af437193630d1c"
     },
     "R/mod_city_pathogen.R": {
-      "checksum": "48ea29ae95191d9e841ef67495916428"
+      "checksum": "5a610d71af8d202ca17f04a006045e8a"
     },
     "R/mod_city_update.R": {
       "checksum": "0cfaeae977a8da9e45166f4667797d73"
@@ -3629,22 +3629,22 @@
       "checksum": "7300700510783e343f1ed68d3e7d0596"
     },
     "ww_functions/R/ww_alert.R": {
-      "checksum": "b1efed7da0eb3aafb95af00caa3d7e3b"
+      "checksum": "bcf629f2e7c57c5ac74e748347ae3762"
     },
     "ww_functions/R/ww_calibrate.R": {
-      "checksum": "56a44dac7e510f8e31fe934a5f4017c4"
+      "checksum": "01266b654a4d4089ffc1a53afc8cad1e"
     },
     "ww_functions/R/ww_core.R": {
-      "checksum": "a0af004a8c628442b435a0f9305e8a86"
+      "checksum": "7dd6c7f297130ed205095de67f82b9da"
     },
     "ww_functions/R/ww_data.R": {
       "checksum": "a628cebbbfb4e278d16e16efe44be5a3"
     },
     "ww_functions/R/ww_plot.R": {
-      "checksum": "416188cc97b907f1a62982d7d55caec9"
+      "checksum": "4fb1f2727333b85c84bbdcb722edd582"
     },
     "ww_functions/README.md": {
-      "checksum": "53afac4fb085d2dfeaa0d01bc9e8bcc9"
+      "checksum": "f4fac43a96b10b182da4fbfdfe441399"
     },
     "www/main_logo.svg": {
       "checksum": "b7b163b90c507aeafd5265e4e6b22138"

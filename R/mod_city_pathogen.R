@@ -146,14 +146,14 @@ city_pathogen_plot <- function(data, city, pathogen, start_date, end_date, confi
 # ---- Growth alert (ww_functions/) ----
 city_pathogen_alert_labels <- function(lang, status = NULL) {
   keys <- c("band", "smoothed", "below_lod", "measured", "nondetect", "pgrowth", "conc", "p",
-    "insufficient", "hover_smoothed", "hover_below", "hover_nondetect", "window", "change", "change_na")
+    "insufficient", "hover_smoothed", "hover_below", "hover_nondetect", "window", "change", "change_na", "pup")
   labels <- as.list(stats::setNames(tr(paste0("alert_plot_", keys), lang), keys))
   if (!is.null(status)) labels$status <- tr(paste0("alert_status_", status), lang)
   labels
 }
 
 city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRUE, unavailable = FALSE,
-    pc_status = NA_character_, computing = FALSE) {
+    computing = FALSE) {
   box <- function(text, colors = c(background = "#eef1f3", text = "#17324a", border = "#CDC9C9"), detail = NULL) {
     shiny::div(class = "metric-card ww-alert-card", style = paste0("background:", colors[["background"]],
         ";border-left-color:", colors[["border"]], ";color:", colors[["text"]], ";"),
@@ -177,6 +177,7 @@ city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRU
   } else {
     pct <- function(x) paste0(ifelse(x > 0, "+", ""), format(round(x), big.mark = ",", trim = TRUE), "%")
     c(list(sprintf(tr("alert_p_growth", lang), sprintf("%.0f%%", 100 * current$P_growth[1])),
+        sprintf(tr("alert_p_any", lang), sprintf("%.0f%%", 100 * utils::tail(entry$daily$P_up, 1))),
         # A rise of x% in 14 days is the same as doubling every 14 * log(2) / log(1 + x / 100) days.
         sprintf(tr("alert_threshold", lang), format(current$threshold[1]),
           format(round(14 * log(2) / log(1 + current$threshold[1] / 100))))),
@@ -184,10 +185,14 @@ city_pathogen_alert_card <- function(entry, city, lang, config, calibrated = TRU
         list(sprintf(tr("alert_change", lang), pct(current$change_pct[1]), pct(current$change_lo[1]),
           pct(current$change_hi[1])))
       else if (isTRUE(current$change_below_lod[1])) {
-        # Same wording as the Percent Change rule: no detections = ND, otherwise Sporadic.
-        list(sprintf(tr("alert_change_status", lang), tr(if (identical(pc_status, "nd")) "nd" else "sporadic", lang)))
+        list(tr(if (isTRUE(current$below_lod[1])) "alert_change_low_now" else "alert_change_low_before", lang))
       },
-      if (status == "alert") list(sprintf(tr("alert_days_in_alert", lang), as.integer(current$days_in_alert[1]))))
+      if (status == "alert") list(sprintf(tr("alert_days_in_alert", lang), as.integer(current$days_in_alert[1])),
+        # The alert ends after n_end days in a row on which a rise of any size is no longer more likely than not.
+        sprintf(tr("alert_days_ending", lang), sum(cumprod(rev(entry$daily$P_up) <= 0.5 & !is.na(rev(entry$daily$P_up)))),
+          as.integer(entry$settings$rule$n_end)))
+      else list(sprintf(tr("alert_days_counted", lang), as.integer(current$days_P_above[1]),
+        as.integer(entry$settings$rule$n_days))))
   }
   if (!isTRUE(calibrated)) lines <- c(lines, list(tr("alert_uncalibrated", lang)))
   box(tr(paste0("alert_status_", status), lang), colors,
@@ -353,9 +358,7 @@ mod_city_pathogen_server <- function(id, model, lang, config, ww) {
       if (is.null(alerts)) {
         return(city_pathogen_alert_card(NULL, "", lang(), config, unavailable = TRUE, computing = ww$computing()))
       }
-      row <- selected_metric()
-      city_pathogen_alert_card(selected_alert(), input$city, lang(), config, calibrated = isTRUE(alerts$calibrated),
-        pc_status = if (nrow(row)) row$pc_status[1] else NA_character_)
+      city_pathogen_alert_card(selected_alert(), input$city, lang(), config, calibrated = isTRUE(alerts$calibrated))
     })
     output$alert_title_ui <- shiny::renderUI({
       if (alerts_on()) shiny::h3(tr("alert_figure_title", lang()))

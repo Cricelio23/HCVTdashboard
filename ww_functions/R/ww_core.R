@@ -137,6 +137,14 @@
   list(active = active, start = start, run = run_out)
 }
 
+# Local change (dashboard): rows of each stretch of the series without a gap longer than gap_days between samples (has = day with a sample).
+# The days inside such a gap belong to no stretch.
+.ww_segments <- function(has, gap_days = 30L) {
+  at <- which(has); cut_after <- which(diff(at) > gap_days)
+  from <- at[c(1L, cut_after + 1L)]; to <- at[c(cut_after, length(at))]; from[1] <- 1L; to[length(to)] <- length(has)
+  Map(seq, from, to)
+}
+
 # Episodes (start and end rows) of a 0/1 activity vector
 .ww_episodes <- function(active) {
   r <- rle(as.integer(active)); ends <- cumsum(r$lengths); starts <- ends - r$lengths + 1L

@@ -15,6 +15,7 @@
 .ww_find_waves <- function(s, lod_log, min_rise = 0.3, W = 45L, back = 240L) {
   ok <- which(!is.na(s)); n <- length(s); if (length(ok) < 2 * W) return(data.frame())
   pk <- ok[vapply(ok, function(i) s[i] == max(s[max(ok[1], i - W):min(n, i + W)], na.rm = TRUE) && i <= n - 30 && i > ok[1] + 14, logical(1))]
+  if (!length(pk)) return(data.frame())                                  # Local change (dashboard): a stretch with no peak
   pk <- pk[c(TRUE, diff(pk) > 1)]
   out <- lapply(seq_along(pk), function(j) {
     i <- pk[j]; lo <- max(if (j == 1) ok[1] else pk[j - 1], i - back); k <- lo - 1L + which.min(s[lo:i]); rise <- s[i] - s[k]
@@ -26,22 +27,33 @@
 
 # Calibration statistics of one series for every candidate threshold
 .ww_calib_series <- function(d, grid, window, rule, min_quantified, min_rise, min_days, fit_method,
-                             half_life = NULL, ref_date = NULL) {
+                             half_life = NULL, ref_date = NULL, gap_days = 30L, restart_days = 30L) {
   # Local change (dashboard): optional recency weights, 0.5^(age / half_life); NULL = every wave and day weighs 1 (original behaviour).
   wt_of <- function(date) if (is.null(half_life)) rep(1, length(date)) else 0.5^(pmax(as.numeric(ref_date - date), 0) / 365.25 / half_life)
   has <- !is.na(d$y); if (sum(has) < 10 || sum(has & !d$nondetect) < 3) return(NULL)
   lim <- ifelse(d$nondetect & has, log10(d$lod), NA_real_)
   fit <- .ww_fit(d$y, lim = lim, method = fit_method)
-  fl <- .ww_filter(d$y, fit$sdB, fit$sdR, lim = lim, store = TRUE); s <- .ww_smooth(fl)$level
-  w <- .ww_find_waves(s, log10(stats::median(d$lod[has], na.rm = TRUE)), min_rise = min_rise)
-  if (is.null(w)) w <- data.frame()
-  qok <- .ww_quantified_ok(d$y, lim, m = min_quantified); early <- seq_len(nrow(d)) < min_days
+  # Local change (dashboard): as in ww_alert(), the filter, the smoother, the waves and the rule restart after a gap without samples.
+  segments <- .ww_segments(has, gap_days); lod_log <- log10(stats::median(d$lod[has], na.rm = TRUE))
+  qok <- rep(FALSE, nrow(d)); early <- rep(TRUE, nrow(d)); found <- list()
+  for (j in seq_along(segments)) {
+    i <- segments[[j]]
+    s <- .ww_smooth(.ww_filter(d$y[i], fit$sdB, fit$sdR, lim = lim[i], store = TRUE))$level
+    x <- .ww_find_waves(s, lod_log, min_rise = min_rise)
+    if (!is.null(x) && nrow(x)) { x$i_trough <- x$i_trough + i[1] - 1L; x$i_peak <- x$i_peak + i[1] - 1L; found[[length(found) + 1L]] <- x }
+    qok[i] <- .ww_quantified_ok(d$y[i], lim[i], m = min_quantified)
+    early[i] <- seq_along(i) < (if (j == 1L) min_days else restart_days)
+  }
+  w <- if (length(found)) do.call(rbind, found) else data.frame()
   wday <- wt_of(d$date); wwave <- if (nrow(w)) wt_of(d$date[w$i_peak]) else numeric(0)
   years <- sum(wday[has]) / 365.25                                    # effective years of data (= calendar years when unweighted)
   do.call(rbind, lapply(grid, function(th) {
-    gp <- .ww_growth(d$y, fit, lim = lim, k = window, delta = .ww_delta(th))
-    r <- .ww_rule(replace(gp$P, early, NA), replace(gp$pg0, early, NA), qok, rule$p_star, rule$n_days, rule$n_end)
-    st <- which(r$start == 1L)
+    start <- integer(nrow(d))
+    for (i in segments) {
+      gp <- .ww_growth(d$y[i], fit, lim = lim[i], k = window, delta = .ww_delta(th))
+      start[i] <- .ww_rule(replace(gp$P, early[i], NA), replace(gp$pg0, early[i], NA), qok[i], rule$p_star, rule$n_days, rule$n_end)$start
+    }
+    st <- which(start == 1L)
     det <- 0; lead_sum <- 0; inwin <- rep(FALSE, length(st))
     if (nrow(w)) for (j in seq_len(nrow(w))) {
       hit <- st >= w$i_trough[j] - 30 & st <= w$i_peak[j]; inwin <- inwin | hit

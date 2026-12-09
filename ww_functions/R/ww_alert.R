@@ -23,10 +23,13 @@ WW_VALIDATED <- list(threshold = 62, rule = "conservative", targets = c("Influen
 #' @param nondetects "censor" (left-censored at the LOD; main analysis) or "lod2" (replaced by LOD/2)
 #' @param ref_date date of the data download; the series is "insufficient" if its last sample is more than `max_gap` days before it
 #' @param min_days days of data before the first estimate (61, as in the paper)
+#' @param gap_days a longer stretch without samples restarts the filter and ends any alert (30)
+#' @param restart_days days of data after such a gap before the first estimate (30)
 #' @param target optional target name, only to flag whether the settings are those evaluated in the paper
 #' @return list(daily, episodes, current, diagnostics, settings)
 ww_alert <- function(d, threshold = 62, window = 14L, rule = "conservative", min_quantified = 3L, nondetects = c("censor", "lod2"),
-                     ref_date = NULL, max_gap = 14L, min_days = 61L, fit_method = "map", target = NULL, status_labels = WW_STATUS) {
+                     ref_date = NULL, max_gap = 14L, min_days = 61L, fit_method = "map", target = NULL, status_labels = WW_STATUS,
+                     gap_days = 30L, restart_days = 30L) {
   nondetects <- match.arg(nondetects); ru <- .ww_rule_of(rule)
   validated <- isTRUE(threshold == WW_VALIDATED$threshold) && identical(rule, WW_VALIDATED$rule) && nondetects == "censor" &&
     (is.null(target) || target %in% WW_VALIDATED$targets)
@@ -53,29 +56,43 @@ ww_alert <- function(d, threshold = 62, window = 14L, rule = "conservative", min
   fit <- tryCatch(.ww_fit(d$y, lim = lim, method = fit_method), error = function(e) NULL)
   if (is.null(fit)) return(empty("the model fit failed"))
   if (fit$convergence != 0) warn <- c(warn, "optimiser did not report convergence")
-  gp <- .ww_growth(d$y, fit, lim = lim, k = window, delta = .ww_delta(threshold))
-  fl <- gp$filter; sm <- .ww_smooth(fl)
-  qok <- if (is.null(lim)) rep(TRUE, nrow(d)) else .ww_quantified_ok(d$y, lim, m = min_quantified)
-  early <- seq_len(nrow(d)) < min_days
-  P <- replace(gp$P, early, NA); pg0 <- replace(gp$pg0, early, NA)
-  r <- .ww_rule(P, pg0, qok, ru$p_star, ru$n_days, ru$n_end)
+  # Local change (dashboard): after more than `gap_days` without a sample the level and slope say nothing about what follows, so the filter,
+  # the smoother and the rule restart. The days inside the gap have no estimate and no alert, and the first `restart_days` after it give none
+  # either. The parameters (sdB, sdR) are still estimated once from the whole series.
+  n_d <- nrow(d); segments <- .ww_segments(has, gap_days)
+  na <- rep(NA_real_, n_d)
+  P <- pg0 <- d_mean <- d_sd <- level <- level_sd <- level_f <- slope_f <- na
+  segment <- rep(NA_integer_, n_d); early <- rep(TRUE, n_d); qok <- rep(FALSE, n_d); active <- run <- integer(n_d)
+  for (j in seq_along(segments)) {
+    i <- segments[[j]]
+    gp <- .ww_growth(d$y[i], fit, lim = lim[i], k = window, delta = .ww_delta(threshold))
+    fl <- gp$filter; sm <- .ww_smooth(fl)
+    segment[i] <- j
+    early[i] <- seq_along(i) < (if (j == 1L) min_days else restart_days)
+    qok[i] <- if (is.null(lim)) TRUE else .ww_quantified_ok(d$y[i], lim[i], m = min_quantified)
+    P[i] <- replace(gp$P, early[i], NA); pg0[i] <- replace(gp$pg0, early[i], NA)
+    r <- .ww_rule(P[i], pg0[i], qok[i], ru$p_star, ru$n_days, ru$n_end)
+    active[i] <- r$active; run[i] <- r$run
+    d_mean[i] <- gp$d_mean; d_sd[i] <- gp$d_sd
+    level[i] <- sm$level; level_sd[i] <- sm$level_sd; level_f[i] <- fl$Mf[, 1]; slope_f[i] <- fl$Mf[, 2]
+  }
 
-  slope_f <- fl$Mf[, 2]
   i <- which(!is.na(d$lod)); lod_cf <- d$lod[i][pmax(1L, findInterval(seq_len(nrow(d)), i))]   # LOD of the last sample, carried forward
   daily <- data.frame(date = d$date, conc = d$conc, nondetect = d$nondetect, lod = d$lod, lod_current = lod_cf,
-                      below_lod = sm$level < log10(lod_cf),        # with censoring the level below the LOD is biased downwards: show "< LOD", not the value
-                      level = sm$level, level_lo = sm$level - 1.96 * sm$level_sd, level_hi = sm$level + 1.96 * sm$level_sd,   # smoothed (retrospective), log10
-                      level_filtered = fl$Mf[, 1], slope_filtered = slope_f,                                                  # filtered (real time), log10 and log10/day
+                      below_lod = level < log10(lod_cf),           # with censoring the level below the LOD is biased downwards: show "< LOD", not the value
+                      level = level, level_lo = level - 1.96 * level_sd, level_hi = level + 1.96 * level_sd,   # smoothed (retrospective), log10
+                      level_filtered = level_f, slope_filtered = slope_f,                                                       # filtered (real time), log10 and log10/day
                       doubling_time = ifelse(slope_f > 0, log10(2) / slope_f, NA_real_),
-                      P_growth = P, P_up = pg0, quantified_ok = qok, days_P_above = r$run, alert = r$active == 1L)
-  # Change over the last `window` days estimated by the model (filtered, real time), in percent with its 95 % interval: the model version of the
+                      P_growth = P, P_up = pg0, quantified_ok = qok, days_P_above = run, alert = active == 1L, segment = segment)
+  # Change over the last `window` days estimated by the model (filtered, real time), in percent with its 80 % interval: the model version of the
   # two-week percent change. Not reported (NA, change_below_lod = TRUE) when the filtered level today or `window` days ago is below the LOD,
   # because there the censored level is biased downwards and the change would be overstated.
-  low <- fl$Mf[, 1] < log10(lod_cf); low_back <- c(rep(TRUE, window), utils::head(low, -window))
-  nochg <- early | is.na(gp$d_mean) | low | low_back
+  low <- level_f < log10(lod_cf); low_back <- c(rep(TRUE, window), utils::head(low, -window))
+  nochg <- early | is.na(d_mean) | low | low_back
   pct <- function(v) ifelse(nochg, NA_real_, 100 * (10^v - 1))
-  daily$change_pct <- pct(gp$d_mean); daily$change_lo <- pct(gp$d_mean - 1.96 * gp$d_sd); daily$change_hi <- pct(gp$d_mean + 1.96 * gp$d_sd)
-  daily$change_below_lod <- !(early | is.na(gp$d_mean)) & (low | low_back)
+  z <- stats::qnorm(0.9)   # Local change (dashboard): 80 % interval for the change (the level band stays at 95 %)
+  daily$change_pct <- pct(d_mean); daily$change_lo <- pct(d_mean - z * d_sd); daily$change_hi <- pct(d_mean + z * d_sd)
+  daily$change_below_lod <- !(early | is.na(d_mean)) & (low | low_back)
   code <- ifelse(early | is.na(P), "insufficient", ifelse(daily$alert, "alert", ifelse(P >= ru$p_star, "possible_rise", "no_rise")))
   daily$status <- code; daily$label <- st(code)$label; daily$colour <- st(code)$colour
 

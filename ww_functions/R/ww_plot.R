@@ -12,7 +12,7 @@ ww_plot <- function(res, title = NULL, labels = NULL) {
                               nondetect = "Non-detect (< LOD)", pgrowth = "P(rise >= %g%% in %d d)", conc = "copies/g dry weight",
                               p = "P(growth)", insufficient = "insufficient data", hover_smoothed = "smoothed", hover_below = "below the LOD",
                               hover_nondetect = "non-detect, LOD", window = "Alert window (retrospective)",
-                              change = "change in %d d: %+.0f%% (95%% CI %+.0f to %+.0f)", change_na = "change in %d d: not estimated (below the LOD)", status = NULL), if (is.null(labels)) list() else labels)
+                              change = "change in %d d: %+.0f%% (80%% CI %+.0f to %+.0f)", change_na = "change in %d d: not estimated (below the LOD)", pup = "P(any rise)", status = NULL), if (is.null(labels)) list() else labels)
   d <- res$daily
   if (is.null(d)) return(plotly::layout(plotly::plotly_empty(type = "scatter", mode = "markers"), title = paste(title, "-", L$insufficient)))
   ep <- res$episodes; cur <- res$current; pstar <- res$settings$rule$p_star
@@ -22,8 +22,12 @@ ww_plot <- function(res, title = NULL, labels = NULL) {
   d$under <- ifelse(d$below_lod, d$lod_current, NA)
   shapes <- lapply(seq_len(nrow(ep)), function(i) list(type = "rect", xref = "x", yref = "paper", x0 = ep$start[i], x1 = ep$end[i], y0 = 0, y1 = 1,
                                                        fillcolor = "rgba(215,48,31,0.12)", line = list(width = 0), layer = "below"))
-  p1 <- plotly::plot_ly(d, x = ~date) |>
-    plotly::add_ribbons(ymin = ~lo, ymax = ~hi, name = L$band, fillcolor = "rgba(0,114,178,0.18)", line = list(width = 0), hoverinfo = "skip") |>
+  p1 <- plotly::plot_ly(d, x = ~date)
+  # Local change (dashboard): one ribbon per segment, so the band is not drawn across a gap without samples.
+  bands <- split(d[!is.na(d$segment), ], d$segment[!is.na(d$segment)])
+  for (j in seq_along(bands)) p1 <- plotly::add_ribbons(p1, data = bands[[j]], ymin = ~lo, ymax = ~hi, name = L$band, legendgroup = "band",
+    showlegend = j == 1L, fillcolor = "rgba(0,114,178,0.18)", line = list(width = 0), hoverinfo = "skip")
+  p1 <- p1 |>
     plotly::add_lines(y = ~lev, name = L$smoothed, line = list(color = "#0072B2", width = 2),
                       hovertemplate = paste0("%{x|%d %b %Y}<br>", L$hover_smoothed, " %{y:.3s} ", L$conc, "<extra></extra>")) |>
     plotly::add_lines(y = ~under, name = L$below_lod, line = list(color = "#0072B2", width = 2, dash = "dot"),
@@ -40,6 +44,9 @@ ww_plot <- function(res, title = NULL, labels = NULL) {
   p2 <- plotly::plot_ly(d, x = ~date) |>
     plotly::add_lines(y = ~P_growth, text = ~chg_txt, name = sprintf(L$pgrowth, res$settings$threshold, w), line = list(color = "#333333", width = 1.2),
                       hovertemplate = paste0("%{x|%d %b %Y}<br>", L$p, " %{y:.2f}<br>%{text}<extra></extra>")) |>
+    # Local change (dashboard): probability of a rise of any size, the one that ends an alert.
+    plotly::add_lines(y = ~P_up, name = L$pup, line = list(color = "#8C8C8C", width = 1.2, dash = "dash"),
+                      hovertemplate = paste0(L$pup, " %{y:.2f}<extra></extra>")) |>
     plotly::add_markers(data = utils::tail(d, 1), y = ~P_growth, name = status_label, marker = list(color = cur$colour, size = 11),
                         hovertemplate = paste0(status_label, "<br>%{x|%d %b %Y}<br>", L$p, " %{y:.2f}<extra></extra>")) |>
     plotly::layout(yaxis = list(range = c(0, 1.02), title = L$p),
